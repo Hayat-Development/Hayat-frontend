@@ -37,7 +37,8 @@ export default function OrgDashboardPage({ profile = false }) {
           {isRepresentative && (
             <Link to="/org/staff" className="org-op"><i className="ti ti-users" /><strong>إدارة الموظفين</strong><span>إضافة الفريق وإيقافه وإعادة تفعيله</span></Link>
           )}
-          <div className="org-op is-soon" aria-disabled="true"><i className="ti ti-droplet" /><strong>طلبات الدم</strong><span>قريبًا</span></div>
+          <Link to="/org/requests" className="org-op"><i className="ti ti-droplet" /><strong>طلبات الدم</strong><span>إدارة الطلبات وعرض المرشحين</span></Link>
+          <Link to="/org/donor-history" className="org-op"><i className="ti ti-history" /><strong>سجل آخر تبرع</strong><span>تسجيل التاريخ بعد مراجعة المتبرع</span></Link>
           <div className="org-op is-soon" aria-disabled="true"><i className="ti ti-speakerphone" /><strong>الحملات</strong><span>قريبًا</span></div>
         </div>
       </>}

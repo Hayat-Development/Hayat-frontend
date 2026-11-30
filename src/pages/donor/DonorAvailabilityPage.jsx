@@ -417,7 +417,7 @@ export default function DonorAvailabilityPage() {
   }
 
   const waiting = profile?.waiting;
-  const blocked = waiting?.is_blocked;
+  const blocked = profile?.donation_history_status === "unverified" ? undefined : waiting?.is_blocked;
   const remainingDays = waiting?.remaining_days;
 
   return (
@@ -604,7 +604,7 @@ export default function DonorAvailabilityPage() {
                   ? "تابع الموعد المحدد لانتهاء فترة الانتظار."
                   : blocked === false
                     ? "لا يوجد منع زمني وفق البيانات المسجلة."
-                    : "راجع تاريخ آخر تبرع في ملفك الشخصي."}
+                    : "يحتاج سجل آخر تبرع إلى تأكيد من موظف المؤسسة."}
               </p>
             </div>
           </div>

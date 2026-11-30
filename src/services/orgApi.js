@@ -48,6 +48,7 @@ function setStatus(path, status, reason) {
 }
 
 export const createBank = (payload) => write("/banks", "POST", payload);
+export const updateBankLocation = (id, payload) => write(`/banks/${id}/location`, "PATCH", payload);
 export const setBankStatus = (id, status, reason) => setStatus(`/banks/${id}/status`, status, reason);
 export const listStaff = (options) => list("/org/staff", options);
 export const createStaff = (payload) => write("/org/staff", "POST", payload);

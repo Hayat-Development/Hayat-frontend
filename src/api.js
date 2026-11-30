@@ -62,7 +62,6 @@ export async function registerUser(form) {
             blood_type: form.bloodType || null,
             city: form.city,
             area: form.area,
-            last_donation_date: form.lastDonation || null,
         }),
     });
 

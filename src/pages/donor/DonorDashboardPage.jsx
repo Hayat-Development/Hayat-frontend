@@ -230,7 +230,9 @@ export default function DonorDashboardPage() {
       : `${waiting.remaining_days} يوم`;
 
   const waitingDescription =
-    waiting?.is_blocked === true
+    profile?.donation_history_status === "unverified"
+      ? "بانتظار تأكيد سجل التبرع من المؤسسة"
+      : waiting?.is_blocked === true
       ? "أنت ضمن فترة الانتظار"
       : waiting?.is_blocked === false
         ? "لا يوجد منع زمني حالي"
@@ -308,11 +310,11 @@ export default function DonorDashboardPage() {
           icon="ti-heart-check"
           label="حالة التوفر"
           value={
-            profile?.is_available
+            profile?.eligible_for_coordination
               ? "متاح"
               : "غير متاح"
           }
-          description="رغبتك الحالية في استقبال طلبات التبرع"
+          description="التوفر الحالي للتنسيق مع المؤسسات"
         />
 
         <StatCard
