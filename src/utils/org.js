@@ -10,6 +10,7 @@ export function classifyError(err) {
   if (s === 401) return "unauthorized";
   if (s === 403) return "forbidden";
   if (s === 404) return "not_found";
+  if (s === 429) return "rate_limited";
   if (s === 422) return "validation";
   if (s === 409) return "conflict";
   return "other";
@@ -28,6 +29,15 @@ export function accountPayload(values) {
 export function clearAuth() {
   ["hayat_token", "hayat_user"].forEach((k) => localStorage.removeItem(k));
   sessionStorage.removeItem("hayat_challenge_id");
+}
+
+export function getTodayInGaza() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Gaza",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
 }
 
 export function mapFieldErrors(err, keyMap = {}) {

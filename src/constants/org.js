@@ -28,8 +28,14 @@ const ALIASES = {
   ROLE_FORBIDDEN: ["ROLE_FORBIDDEN", "FORBIDDEN_ROLE"],
   ACCOUNT_PENDING: ["PENDING_ACCOUNT", "ACCOUNT_PENDING"],
   ACCOUNT_SUSPENDED: ["SUSPENDED_ACCOUNT", "ACCOUNT_SUSPENDED"],
-  ORG_SUSPENDED: ["SUSPENDED_ORG", "ORG_SUSPENDED", "ORGANIZATION_SUSPENDED"],
-  NOT_FOUND: ["NOT_FOUND", "FOUND_NOT"],
+  ORG_SUSPENDED: ["SUSPENDED_ORG", "ORG_SUSPENDED", "ORGANIZATION_SUSPENDED", "BANK_SUSPENDED"],
+  NOT_FOUND: ["NOT_FOUND", "FOUND_NOT", "REQUEST_NOT_FOUND"],
+  REQUEST_CLOSED: ["REQUEST_CLOSED", "CLOSED_REQUEST"],
+  REQUEST_BLOOD_TYPE_LOCKED: ["REQUEST_BLOOD_TYPE_LOCKED", "LOCKED_TYPE_BLOOD_REQUEST"],
+  UNITS_BELOW_CONFIRMED: ["UNITS_BELOW_CONFIRMED", "CONFIRMED_BELOW_UNITS"],
+  NO_CHANGES: ["NO_CHANGES", "CHANGES_NO"],
+  BANK_PROFILE_INCOMPLETE: ["BANK_PROFILE_INCOMPLETE"],
+  STALE_REQUEST: ["STALE_REQUEST", "REQUEST_STALE"],
   INVALID_CREDENTIALS: ["CREDENTIALS_INVALID", "INVALID_CREDENTIALS"],
   SELF_SUSPEND: ["CANNOT_SUSPEND_SELF", "SELF_SUSPEND_CANNOT", "SUSPEND_SELF_CANNOT"],
   LAST_REP: ["LAST_REP_PROTECTED", "PROTECTED_LAST_REP"],
@@ -52,6 +58,26 @@ export const MESSAGES = {
   LAST_REP: "لا يمكن إيقاف حسابك أو الممثل الأخير للمؤسسة.",
   INVALID_CREDENTIALS: "البريد الالكتروني أو كلمة المرور غير صحيحة.",
   NETWORK: "تعذّر الاتصال. ما أدخلته بقي في النموذج.",
+  REQUEST_CLOSED: "تم إغلاق هذا الطلب مسبقًا ولا يمكن تعديله أو إلغاؤه.",
+  REQUEST_BLOOD_TYPE_LOCKED: "أغلق الطلب وأنشئ طلبًا جديدًا عند الحاجة إلى تغيير الفصيلة بعد وجود استجابة جارية أو تبرع مؤكد.",
+  UNITS_BELOW_CONFIRMED: "لا تُخفّض الوحدات إلى أقل من عدد التبرعات المؤكدة.",
+  NO_CHANGES: "لا توجد تغييرات لحفظها. عدّل حقلًا واحدًا على الأقل.",
+  BANK_PROFILE_INCOMPLETE: "بيانات المؤسسة ناقصة: يحتاج مدير النظام إلى تحديد المدينة والمنطقة قبل نشر الطلب.",
+  STALE_REQUEST: "عدّل شخص آخر هذا الطلب بعد فتحه. تم تحديث البيانات لعرض أحدث حالة.",
+};
+
+export const BLOOD_TYPES = ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"];
+
+export const REQUEST_STATUSES = {
+  active: "نشط",
+  fulfilled: "مستوفى",
+  cancelled: "ملغى",
+};
+
+export const REQUEST_PRIORITIES = {
+  normal: "اعتيادي",
+  high: "عاجل",
+  critical: "حرج",
 };
 
 export const SUCCESS = {

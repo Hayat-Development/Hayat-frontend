@@ -1,3 +1,5 @@
+import { MESSAGES, canonicalCode } from "./constants/org";
+
 export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL ||
   import.meta.env.VITE_API_URL ||
@@ -6,6 +8,17 @@ export const API_BASE_URL = (
   .replace(/^\[|\]$/g, "")
   .trim().replace(/\/$/, "");
 
+const DEFAULT_TIMEOUT_MS = 60000;
+
+function clearExpiredSession() {
+  localStorage.removeItem("hayat_token");
+  localStorage.removeItem("hayat_user");
+  sessionStorage.removeItem("hayat_challenge_id");
+  sessionStorage.setItem("hayat_auth_notice", "انتهت صلاحية الجلسة. يرجى تسجيل الدخول مجددًا.");
+  if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+    window.location.replace("/login");
+  }
+}
 
 export async function apiRequest(path, options = {}) {
   const token = localStorage.getItem("hayat_token");
@@ -21,31 +34,48 @@ export async function apiRequest(path, options = {}) {
   ];
 
   const needsToken = token && !publicPaths.includes(path);
+  const timeoutController = new AbortController();
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const timer = setTimeout(() => timeoutController.abort(new DOMException("Request timed out", "TimeoutError")), timeoutMs);
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-      ...(needsToken ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options.headers || {}),
-    },
-  });
+  let signal = timeoutController.signal;
+  if (options.signal && typeof AbortSignal.any === "function") {
+    signal = AbortSignal.any([options.signal, timeoutController.signal]);
+  } else if (options.signal) {
+    if (options.signal.aborted) timeoutController.abort(options.signal.reason);
+    else options.signal.addEventListener("abort", () => timeoutController.abort(options.signal.reason), { once: true });
+  }
 
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      signal,
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        ...(needsToken ? { Authorization: `Bearer ${token}` } : {}),
+        ...(options.headers || {}),
+      },
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 
+  const data = await response.json().catch(() => ({}));
 
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-        const error = new Error(data.message || "حدث خطأ أثناء الاتصال بالخادم");
-        error.status = response.status;
-        error.retryAfter = Number(response.headers.get("Retry-After"));
-        error.data = data;
-        throw error;
+  if (!response.ok) {
+    if (response.status === 401 && needsToken && path !== "/auth/me" && path !== "/auth/logout") {
+      clearExpiredSession();
     }
+    const error = new Error(data.message || "حدث خطأ أثناء الاتصال بالخادم");
+    error.status = response.status;
+    error.retryAfter = Number(response.headers.get("Retry-After"));
+    error.data = data;
+    throw error;
+  }
 
-    return data;
+  return data;
 }
 
 
@@ -85,10 +115,24 @@ export function getApiErrorMessages(error) {
     const errors = error.data?.errors;
 
     if (errors && typeof errors === "object") {
-        return Object.values(errors).flat().map(String);
+        const list = Object.values(errors).flat().map(String);
+        if (list.length) return list;
     }
 
-    if (error.message === "Failed to fetch") {
+    if (error.status === 429) {
+        return [
+            error.retryAfter > 0
+                ? `تم تجاوز حد الطلبات. حاول بعد ${error.retryAfter} ثانية.`
+                : "تم تجاوز حد الطلبات. حاول مرة أخرى بعد فترة قصيرة.",
+        ];
+    }
+
+    const code = canonicalCode(error.data?.code);
+    if (code && MESSAGES[code]) {
+        return [MESSAGES[code]];
+    }
+
+    if (error.name === "TimeoutError" || error.message === "Failed to fetch") {
         return ["تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجددًا."];
     }
 
