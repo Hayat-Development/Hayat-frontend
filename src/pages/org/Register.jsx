@@ -13,7 +13,6 @@ const initialForm = {
     bloodType: "",
     city: "",
     area: "",
-    lastDonation: "",
     consent: false,
 };
 
@@ -74,16 +73,6 @@ export default function Register() {
         if (!form.city.trim()) next.city = "المدينة مطلوبة";
         if (!form.area.trim()) next.area = "المنطقة مطلوبة";
 
-        const today = new Date();
-        const localToday = [
-            today.getFullYear(),
-            String(today.getMonth() + 1).padStart(2, "0"),
-            String(today.getDate()).padStart(2, "0"),
-        ].join("-");
-
-        if (form.lastDonation && form.lastDonation > localToday)
-            next.lastDonation = "تاريخ التبرع لا يمكن أن يكون في المستقبل";
-
        
 
         return next;
@@ -111,7 +100,7 @@ export default function Register() {
         } catch (error) {
             const errors = mapFieldErrors(error, {
                 name: "fullName", national_id: "nationalId", password_confirmation: "confirmPassword",
-                blood_type: "bloodType", last_donation_date: "lastDonation",
+                blood_type: "bloodType",
             });
             const fieldErrors = Object.fromEntries(Object.entries(errors).filter(([key]) => Object.hasOwn(initialForm, key)));
             const generalErrors = Object.entries(errors).filter(([key]) => !Object.hasOwn(initialForm, key)).map(([, value]) => value);
@@ -268,23 +257,6 @@ export default function Register() {
                                                     ))}
                                                 </div>
 
-                                                <div className="mb-3">
-                                                    <label className="form-label" htmlFor="lastDonation">
-                                                        آخر تاريخ تبرع{" "}
-                                                        <span className="text-secondary fw-normal">
-                                                            (اختياري)
-                                                        </span>
-                                                    </label>
-                                                    <input
-                                                        className="form-control"
-                                                        type="date"
-                                                        id="lastDonation"
-                                                        name="lastDonation"
-                                                        value={form.lastDonation}
-                                                        onChange={updateField}
-                                                    />
-                                                    {fieldError("lastDonation")}
-                                                </div>
 
                                                 
                                                 {fieldError("consent")}

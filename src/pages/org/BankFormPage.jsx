@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import OrgShell from "../../components/org/OrgShell";
+import BankLocationFields from "../../components/org/BankLocationFields";
 import { AccountFields } from "../../components/org/AccountFields";
 import { Field, Notice, TextInput } from "../../components/org/ui";
 import { getApiErrorMessages } from "../../api";
@@ -11,7 +12,7 @@ import { accountPayload, emptyAccount, mapFieldErrors } from "../../utils/org";
 
 export default function BankFormPage() {
   const navigate = useNavigate();
-  const [bank, setBank] = useState({ name: "", region: "", address: "" });
+  const [bank, setBank] = useState({ name: "", city: "", area: "", address: "" });
   const [representative, setRepresentative] = useState(emptyAccount);
   const [errors, setErrors] = useState({});
   const [banner, setBanner] = useState("");
@@ -19,7 +20,7 @@ export default function BankFormPage() {
   const submitting = useRef(false);
 
   function updateBank(name, value) {
-    setBank((current) => ({ ...current, [name]: value }));
+    setBank((current) => ({ ...current, [name]: value, ...(name === "city" && { area: "" }) }));
     setErrors((current) => ({ ...current, [name]: "" }));
   }
 
@@ -31,6 +32,10 @@ export default function BankFormPage() {
   async function submit(event) {
     event.preventDefault();
     if (submitting.current) return;
+    if (!bank.city || !bank.area) {
+      setErrors({ city: bank.city ? "" : "اختر المدينة.", area: bank.area ? "" : "اختر المنطقة." });
+      return;
+    }
 
     submitting.current = true;
     setSaving(true);
@@ -39,7 +44,7 @@ export default function BankFormPage() {
     try {
       const result = await createBank({
         name: bank.name.trim(),
-        region: bank.region.trim(),
+        city: bank.city, area: bank.area,
         address: bank.address.trim() || null,
         representative: accountPayload(representative),
       });
@@ -70,10 +75,7 @@ export default function BankFormPage() {
               <TextInput id="bank-name" required maxLength={120} value={bank.name} error={errors.name}
                 onChange={(event) => updateBank("name", event.target.value)} />
             </Field>
-            <Field id="bank-region" label="المدينة أو المنطقة" required error={errors.region}>
-              <TextInput id="bank-region" required maxLength={120} value={bank.region} error={errors.region}
-                onChange={(event) => updateBank("region", event.target.value)} />
-            </Field>
+            <BankLocationFields values={bank} errors={errors} onChange={updateBank} />
             <Field id="bank-address" label="العنوان التفصيلي" error={errors.address}>
               <TextInput id="bank-address" maxLength={500} value={bank.address} error={errors.address}
                 onChange={(event) => updateBank("address", event.target.value)} />

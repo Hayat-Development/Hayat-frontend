@@ -26,6 +26,8 @@ import BankDetailsPage from "./pages/org/BankDetailsPage";
 import SettingsPage from "./pages/org/SettingsPage";
 import OrgDashboardPage from "./pages/org/OrgDashboardPage";
 import StaffPage from "./pages/org/StaffPage";
+import BloodRequestsPage from "./pages/org/BloodRequestsPage";
+import DonorHistoryPage from "./pages/org/DonorHistoryPage";
 import SuspendedPage from "./pages/org/SuspendedPage";
 import DonorDashboardPage from "./pages/donor/DonorDashboardPage";
 import DonorProfilePage from "./pages/donor/DonorProfilePage";
@@ -51,6 +53,8 @@ function PageTitle() {
       "/org": "لوحة المؤسسة",
       "/org/profile": "الملف المؤسسي",
       "/org/staff": "إدارة الموظفين",
+      "/org/requests": "طلبات الدم",
+      "/org/donor-history": "سجل آخر تبرع",
       "/settings": "الإعدادات",
       "/donor/profile": "الملف الشخصي",
       "/donor/eligibility": "التوفر والأهلية الأولية",
@@ -94,6 +98,8 @@ function App() {
         <Route element={<RoleRoute allow={[ROLES.REP, ROLES.STAFF]} />}>
           <Route path="/org" element={<OrgDashboardPage />} />
           <Route path="/org/profile" element={<OrgDashboardPage profile />} />
+          <Route path="/org/requests" element={<BloodRequestsPage />} />
+          <Route path="/org/donor-history" element={<DonorHistoryPage />} />
           <Route path="/institution/dashboard" element={<Navigate to="/org" replace />} />
           <Route path="/institution/profile" element={<Navigate to="/org/profile" replace />} />
         </Route>

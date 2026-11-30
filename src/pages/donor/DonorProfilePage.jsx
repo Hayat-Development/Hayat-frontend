@@ -27,7 +27,6 @@ const editableFields = [
     "blood_type",
     "city",
     "area",
-    "last_donation_date",
 ];
 
 function createDraft(profile) {
@@ -254,8 +253,6 @@ export default function DonorProfilePage() {
             phone: normalizeDigits(draft.phone)
                 .replace(/[\s()-]/g, ""),
             blood_type: draft.blood_type || null,
-            last_donation_date:
-                draft.last_donation_date || null,
         };
 
         const payload = {
@@ -489,7 +486,11 @@ export default function DonorProfilePage() {
                                     <div className="donor-stat-label">
                                         {label}
                                     </div>
-                                    <strong>{profile[key] ?? "غير محدد"}</strong>
+                                    <strong>{key === "last_donation_date" && profile.donation_history_status === "unverified"
+                                        ? "بانتظار تأكيد المؤسسة"
+                                        : key === "last_donation_date" && profile.donation_history_status === "never_donated"
+                                            ? "لم يتبرع سابقًا"
+                                            : profile[key] ?? "غير محدد"}</strong>
                                 </div>
                             ))}
                         </div>
@@ -688,18 +689,6 @@ export default function DonorProfilePage() {
                                 </select>
                             </Field>
 
-                            <Field
-                                name="last_donation_date"
-                                label="تاريخ آخر تبرع"
-                                error={errors.last_donation_date}
-                                hint="اترك الحقل فارغًا إذا لم تتبرع سابقًا أو لم تعرف التاريخ."
-                            >
-                                <input
-                                    {...fieldProps("last_donation_date")}
-                                    type="date"
-                                    dir="ltr"
-                                />
-                            </Field>
                         </div>
 
                         {profile.blood_type_locked && (
@@ -780,7 +769,7 @@ export default function DonorProfilePage() {
                     <div className="donor-preference">
                         <h3>التوفر للتبرع</h3>
                         <strong>
-                            {profile.is_available ? "متاح" : "غير متاح"}
+                            {profile.eligible_for_coordination ? "متاح" : "غير متاح"}
                         </strong>
                     </div>
 
