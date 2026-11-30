@@ -144,6 +144,7 @@ input.org-ltr { text-align: left; }
 .org-chip .ti { flex: none; font-size: 1rem; }
 .org-chip-ok { color: #0b5f55; background: #d8eee4; border-color: #afdbca; }
 .org-chip-wait { color: var(--o-amber); background: var(--o-cream); border-color: #e8d9b9; }
+.org-chip-warn { color: #8b4c00; background: #ffeed6; border-color: #f2cf9e; }
 .org-chip-stop { color: #8b2233; background: var(--o-rose); border-color: var(--o-rose-line); }
 .org-warn { display: flex; align-items: baseline; gap: 7px; color: var(--o-amber); }
 
