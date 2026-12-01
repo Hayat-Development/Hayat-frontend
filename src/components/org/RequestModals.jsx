@@ -85,7 +85,7 @@ export function EditRequestModal({ request, onSaved, onClosedConflict, onCancel 
     } catch (error) {
       const code = canonicalCode(error.data?.code);
       if (error.status === 409 && (code === "REQUEST_CLOSED" || code === "STALE_REQUEST")) {
-        showFlashMessage(getApiErrorMessages(error).join(" "), 5000);
+        showFlashMessage(getApiErrorMessages(error).join(" "), 5000, "error");
         onClosedConflict();
         return;
       }
@@ -93,8 +93,9 @@ export function EditRequestModal({ request, onSaved, onClosedConflict, onCancel 
       setErrors(fieldErrors);
       if (Object.keys(fieldErrors).length) {
         focusFirstError(fieldErrors, "edit-req");
+      } else {
+        setBanner(getApiErrorMessages(error).join(" "));
       }
-      setBanner(getApiErrorMessages(error).join(" "));
     } finally {
       submitting.current = false;
       setSaving(false);
@@ -245,7 +246,7 @@ export function CancelRequestModal({ request, onCancelled, onClosedConflict, onC
     } catch (error) {
       const code = canonicalCode(error.data?.code);
       if (error.status === 409 && code === "REQUEST_CLOSED") {
-        showFlashMessage(getApiErrorMessages(error).join(" "), 5000);
+        showFlashMessage(getApiErrorMessages(error).join(" "), 5000, "error");
         onClosedConflict();
         return;
       }

@@ -1,7 +1,8 @@
 import { useCallback } from "react";
 import { Link } from "react-router-dom";
 import OrgShell from "../../components/org/OrgShell";
-import { StatusChip, TableSkeleton } from "../../components/org/ui";
+import { getApiErrorMessages } from "../../api";
+import { Notice, StatusChip, TableSkeleton } from "../../components/org/ui";
 import { REQUEST_PRIORITIES, REQUEST_STATUSES, ROLES, normalizeRole } from "../../constants/org";
 import { useSession } from "../../context/SessionContext";
 import useOrgRequest from "../../hooks/useOrgRequest";
@@ -28,7 +29,7 @@ export default function OrgDashboardPage({ profile = false }) {
     };
   }, [profile]);
 
-  const { data: overview, loading } = useOrgRequest(fetchOverview);
+  const { data: overview, loading, error, reload } = useOrgRequest(fetchOverview);
 
   return (
     <OrgShell
@@ -49,12 +50,18 @@ export default function OrgDashboardPage({ profile = false }) {
       {!profile && (
         <>
           <p className="org-sub mb-3">أهلًا {name || "بك"}، هذه نظرة عامة على نشاط مؤسستك.</p>
+          {error && (
+            <div className="mb-3">
+              <Notice type="error">تعذّر تحميل نشاط المؤسسة. {getApiErrorMessages(error).join(" ")}</Notice>
+              <button type="button" className="btn btn-outline-secondary mt-2" onClick={reload}>إعادة المحاولة</button>
+            </div>
+          )}
           <section className="org-card org-pad mb-3" style={{ maxWidth: "340px" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
               <div>
                 <div className="org-sub" style={{ marginBottom: "4px" }}>طلبات نشطة</div>
                 <strong style={{ fontSize: "1.9rem", lineHeight: 1.2 }}>
-                  {loading ? "…" : overview?.activeCount ?? 0}
+                  {loading ? "…" : overview?.activeCount ?? "—"}
                 </strong>
                 <div className="org-sub" style={{ fontSize: ".8rem", marginTop: "4px" }}>في نطاق مؤسستك</div>
               </div>
@@ -70,7 +77,7 @@ export default function OrgDashboardPage({ profile = false }) {
               <Link to="/org/requests" className="btn btn-outline-secondary btn-sm">كل الطلبات</Link>
             </div>
             {loading && <TableSkeleton rows={3} />}
-            {!loading && (!overview?.latest?.length ? (
+            {overview && (!overview.latest.length ? (
               <p className="org-sub" style={{ marginBottom: 0 }}>لا توجد طلبات دم مسجلة بعد.</p>
             ) : (
               <table className="org-table">
@@ -119,8 +126,8 @@ export default function OrgDashboardPage({ profile = false }) {
           <dl className="org-dl">
             <div><dt>اسم المؤسسة</dt><dd>{bank?.name || "—"}</dd></div>
             <div><dt>رقم المؤسسة</dt><dd>{bank?.id ?? "—"}</dd></div>
-            <div><dt>المدينة</dt><dd>{bank?.city || "غير محددة"}</dd></div>
-            <div><dt>المنطقة</dt><dd>{bank?.area || bank?.region || "غير محددة"}</dd></div>
+            {bank?.city && <div><dt>المدينة</dt><dd>{bank.city}</dd></div>}
+            {bank?.area && <div><dt>المنطقة</dt><dd>{bank.area}</dd></div>}
           </dl>
         </section>
         <section className="org-card org-pad">

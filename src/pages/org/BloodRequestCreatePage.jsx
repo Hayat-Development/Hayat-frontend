@@ -32,8 +32,6 @@ export default function BloodRequestCreatePage() {
   const [saving, setSaving] = useState(false);
   const submitting = useRef(false);
 
-  const missingLocation = bank && (!bank.city || !bank.area);
-
   function updateField(name, value) {
     setDraft((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: "" }));
@@ -70,8 +68,9 @@ export default function BloodRequestCreatePage() {
       setErrors(fieldErrors);
       if (Object.keys(fieldErrors).length) {
         focusFirstError(fieldErrors);
+      } else {
+        setBanner(getApiErrorMessages(error).join(" "));
       }
-      setBanner(getApiErrorMessages(error).join(" "));
     } finally {
       submitting.current = false;
       setSaving(false);
@@ -94,12 +93,6 @@ export default function BloodRequestCreatePage() {
           {bank?.city ? ` · ${bank.city}` : ""}
           {bank?.area ? `، ${bank.area}` : ""}
         </p>
-
-        {missingLocation && (
-          <Notice type="error">
-            بيانات الموقع لهذه المؤسسة غير مكتملة (المدينة أو المنطقة). يحتاج مدير النظام إلى تحديد المدينة والمنطقة قبل نشر الطلب.
-          </Notice>
-        )}
 
         <Notice type="error">{banner}</Notice>
 
@@ -160,7 +153,7 @@ export default function BloodRequestCreatePage() {
               id="create-req-notes"
               label="تعليمات الحضور (اختياري)"
               error={errors.notes}
-              hint={`${draft.notes.length}/400 · تظهر للمتبرع في تفاصيل الطلب، اكتب تعليمات الوصول دون أسماء مرضى أو بياناتهم.`}
+              hint={`${draft.notes.length}/400 · سجّل تعليمات الوصول دون أسماء المرضى أو بياناتهم.`}
             >
               <textarea
                 id="create-req-notes"

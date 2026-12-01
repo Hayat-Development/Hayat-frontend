@@ -283,8 +283,8 @@ export const getDonorProfile = () =>
     apiRequest("/donor/profile");
 
 // Get locations
-export const getDonorLocations = () =>
-    apiRequest("/lookups/locations");
+export const getDonorLocations = (options) =>
+    apiRequest("/lookups/locations", options);
 
 // Get blood types
 export const getDonorBloodTypes = () =>

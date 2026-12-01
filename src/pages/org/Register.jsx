@@ -1,7 +1,8 @@
 import { useNavigate } from "react-router-dom";
-import { registerUser, getApiErrorMessages } from "../../api";
+import { registerUser, getApiErrorMessages, getDonorLocations } from "../../api";
 import { mapFieldErrors } from "../../utils/org";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import useOrgRequest from "../../hooks/useOrgRequest";
 
 const initialForm = {
     fullName: "",
@@ -24,13 +25,19 @@ export default function Register() {
     const [message, setMessage] = useState("");
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
+    const loadLocations = useCallback((signal) => getDonorLocations({ signal }), []);
+    const locations = useOrgRequest(loadLocations);
+    const cities = locations.data?.data ?? [];
+    const areas = cities.find(({ city }) => city === form.city)?.areas ?? [];
+
     const updateField = (e) => {
         const { name, value, type, checked } = e.target;
         setForm((prev) => ({
             ...prev,
             [name]: type === "checkbox" ? checked : value,
+            ...(name === "city" && { area: "" }),
         }));
-        setErrors((prev) => ({ ...prev, [name]: "" }));
+        setErrors((prev) => ({ ...prev, [name]: "", ...(name === "city" && { area: "" }) }));
         setMessage("");
     };
 
@@ -70,8 +77,8 @@ export default function Register() {
         ) {
             next.bloodType = "فصيلة الدم غير صالحة";
         }
-        if (!form.city.trim()) next.city = "المدينة مطلوبة";
-        if (!form.area.trim()) next.area = "المنطقة مطلوبة";
+        if (!cities.some(({ city }) => city === form.city)) next.city = "اختر مدينتك من القائمة.";
+        if (!areas.includes(form.area)) next.area = "اختر منطقة تابعة للمدينة.";
 
        
 
@@ -81,7 +88,7 @@ export default function Register() {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (loading) return;
+        if (loading || locations.loading || locations.error) return;
 
         const nextErrors = validate();
         setErrors(nextErrors);
@@ -235,23 +242,34 @@ export default function Register() {
                                                     {fieldError("bloodType")}
                                                 </div>
 
+                                                {locations.error && (
+                                                    <div className="mb-3" role="alert">
+                                                        تعذّر تحميل المدن والمناطق.
+                                                        <button type="button" className="btn btn-outline-secondary ms-2" onClick={locations.reload}>إعادة المحاولة</button>
+                                                    </div>
+                                                )}
                                                 <div className="row">
                                                     {[
-                                                        ["city", "المدينة", "مثال: غزة"],
-                                                        ["area", "المنطقة / الحي", "مثال: الرمال"],
-                                                    ].map(([name, label, placeholder]) => (
+                                                        ["city", "المدينة", "اختر مدينتك", cities.map(({ city }) => city), locations.loading || !!locations.error],
+                                                        ["area", "المنطقة / الحي", "اختر منطقتك", areas, !areas.length],
+                                                    ].map(([name, label, placeholder, options, disabled]) => (
                                                         <div className="col-sm-6 mb-3" key={name}>
                                                             <label className="form-label" htmlFor={name}>
                                                                 {label}
                                                             </label>
-                                                            <input
-                                                                className="form-control"
+                                                            <select
+                                                                className={`form-select${errors[name] ? " is-invalid" : ""}`}
                                                                 id={name}
                                                                 name={name}
                                                                 value={form[name]}
                                                                 onChange={updateField}
-                                                                placeholder={placeholder}
-                                                            />
+                                                                disabled={disabled}
+                                                                required
+                                                                aria-invalid={!!errors[name]}
+                                                            >
+                                                                <option value="">{name === "city" && locations.loading ? "جاري تحميل المدن…" : placeholder}</option>
+                                                                {options.map((option) => <option key={option} value={option}>{option}</option>)}
+                                                            </select>
                                                             {fieldError(name)}
                                                         </div>
                                                     ))}
@@ -264,7 +282,7 @@ export default function Register() {
                                                 <button
                                                     type="submit"
                                                     className="btn btn-primary w-100"
-                                                    disabled={loading}
+                                                    disabled={loading || locations.loading || !!locations.error}
                                                 >
                                                     {loading ? "جاري إنشاء الحساب..." : "إنشاء الحساب"}
                                                 </button>
