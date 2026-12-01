@@ -1,11 +1,16 @@
 
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getDonorProfile } from "../../api";
+import { apiRequest, getDonorProfile } from "../../api";
 import { clearAuth, classifyError } from "../../utils/org";
 import { ErrorScreen } from "../../components/org/ui";
 import DonorShell from "../../components/donor/DonorShell";
+import useOrgRequest from "../../hooks/useOrgRequest";
 import "../../styles/donor.css";
+
+function loadLocalBanks(signal) {
+  return apiRequest("/lookups/blood-banks", { signal });
+}
 
 function formatDate(value) {
   if (!value) return "غير محدد";
@@ -94,6 +99,7 @@ function DashboardSkeleton() {
 
 export default function DonorDashboardPage() {
   const navigate = useNavigate();
+  const banks = useOrgRequest(loadLocalBanks);
 
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -385,14 +391,6 @@ export default function DonorDashboardPage() {
 
           <div className="donor-form-actions">
             <Link
-              to="/donor/eligibility"
-              className="donor-btn donor-btn-primary"
-            >
-              <i className="ti ti-heart-check" />
-              إدارة التوفر والأهلية
-            </Link>
-
-            <Link
               to="/donor/profile"
               className="donor-btn donor-btn-secondary"
             >
@@ -411,6 +409,16 @@ export default function DonorDashboardPage() {
         الأهلية النهائية والفحوصات والتوافق الطبي
         مسؤولية المؤسسة المختصة.
       </div>
+      <section className="donor-panel">
+        <div className="donor-panel-header"><h2>المؤسسات في مدينتك</h2></div>
+        <div className="donor-panel-body">
+          {banks.loading && <p role="status">جاري تحميل المؤسسات…</p>}
+          {banks.error && <div role="alert">تعذّر تحميل المؤسسات. <button type="button" className="donor-btn donor-btn-secondary" onClick={banks.reload}>إعادة المحاولة</button></div>}
+          {banks.data && (banks.data.data.length
+            ? <ul>{banks.data.data.map((bank) => <li key={bank.id}>{bank.name}{bank.area && ` — ${bank.area}`}</li>)}</ul>
+            : <p>ما في مؤسسات فعّالة في مدينتك حاليًا.</p>)}
+        </div>
+      </section>
     </DonorShell>
   );
 }

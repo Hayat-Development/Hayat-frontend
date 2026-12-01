@@ -115,7 +115,7 @@ export default function BloodRequestCandidatesPage() {
                       <tr>
                         <th>الاسم</th>
                         <th>الجوال</th>
-                        <th>الفصيلة المعلنة</th>
+                        <th>الفصيلة المعتمدة</th>
                         <th>المدينة / المنطقة</th>
                         <th>التوفر</th>
                       </tr>
@@ -125,7 +125,7 @@ export default function BloodRequestCandidatesPage() {
                         <tr key={donor.id}>
                           <td data-label="الاسم"><strong>{donor.name}</strong></td>
                           <td data-label="الجوال"><bdi dir="ltr">{donor.phone || "—"}</bdi></td>
-                          <td data-label="الفصيلة المعلنة"><bdi>{donor.blood_type}</bdi></td>
+                          <td data-label="الفصيلة المعتمدة"><bdi>{donor.blood_type}</bdi></td>
                           <td data-label="المدينة / المنطقة">
                             {donor.city || "—"}{donor.area ? `، ${donor.area}` : ""}
                           </td>

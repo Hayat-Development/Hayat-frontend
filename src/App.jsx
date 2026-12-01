@@ -34,7 +34,6 @@ import DonorHistoryPage from "./pages/org/DonorHistoryPage";
 import SuspendedPage from "./pages/org/SuspendedPage";
 import DonorDashboardPage from "./pages/donor/DonorDashboardPage";
 import DonorProfilePage from "./pages/donor/DonorProfilePage";
-import DonorAvailabilityPage from "./pages/donor/DonorAvailabilityPage";
 
 
 function PageTitle() {
@@ -61,7 +60,6 @@ function PageTitle() {
       "/org/donor-history": "سجل آخر تبرع",
       "/settings": "الإعدادات",
       "/donor/profile": "الملف الشخصي",
-      "/donor/eligibility": "التوفر والأهلية الأولية",
     };
 
     const dynamicTitle = pathname.startsWith("/admin/banks/")
@@ -94,7 +92,7 @@ function App() {
         <Route element={<RoleRoute allow={[ROLES.DONOR]} redirectUnauthorizedRole />}>
           <Route path="/dashboard" element={<DonorDashboardPage />} />
           <Route path="/donor/profile" element={<DonorProfilePage />} />
-          <Route path="/donor/eligibility" element={<DonorAvailabilityPage />} />
+          <Route path="/donor/eligibility" element={<Navigate to="/donor/profile" replace />} />
         </Route>
         <Route element={<RoleRoute allow={[ROLES.ADMIN]} />}>
           <Route path="/admin/banks" element={<BanksAdminPage />} />
