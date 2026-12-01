@@ -30,10 +30,11 @@ export default function OrgShell({ title, actions, children }) {
         { to: "/admin/suspended", icon: "ti-ban", text: "الموقوفون" },
       ]
     : suspended ? [] : [
-        { to: "/org", icon: "ti-layout-dashboard", text: "اللوحة", end: true },
-        { to: "/org/profile", icon: "ti-building-hospital", text: "الملف المؤسسي" },
-        { to: "/org/requests", icon: "ti-droplet", text: "طلبات الدم" },
+        { to: "/org", icon: "ti-layout-dashboard", text: "نظرة عامة", end: true },
+        { to: "/org/requests", icon: "ti-droplet", text: "إدارة الطلبات", end: true },
+        { to: "/org/requests/new", icon: "ti-circle-plus", text: "إنشاء طلب دم" },
         { to: "/org/donor-history", icon: "ti-history", text: "سجل آخر تبرع" },
+        { to: "/org/profile", icon: "ti-building-hospital", text: "الملف المؤسسي" },
         ...(userRole === ROLES.REP ? [
           { to: "/org/staff", icon: "ti-users", text: "إدارة الموظفين", end: true },
           { to: "/org/staff/suspended", icon: "ti-ban", text: "الموظفون الموقوفون" },
