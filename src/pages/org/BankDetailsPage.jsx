@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import OrgShell from "../../components/org/OrgShell";
 import BankLocationFields from "../../components/org/BankLocationFields";
 import { getApiErrorMessages } from "../../api";
@@ -12,6 +12,7 @@ import { classifyError, mapFieldErrors } from "../../utils/org";
 
 export default function BankDetailsPage() {
   const { bankId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [confirm, setConfirm] = useState(false);
   const [location, setLocation] = useState(null);
   const [errors, setErrors] = useState({});
@@ -21,6 +22,17 @@ export default function BankDetailsPage() {
   const { data: bank, loading, error, reload } = useOrgRequest(request);
   const back = <Link to="/admin/banks" className="btn btn-outline-secondary"><i className="ti ti-arrow-right" />القائمة</Link>;
   const kind = error && classifyError(error);
+  const editingLocation = searchParams.get("edit") === "location";
+  const locationValues = location ?? { city: bank?.city || "", area: bank?.area || "" };
+
+  function closeLocation() {
+    setLocation(null);
+    setSearchParams((params) => {
+      const next = new URLSearchParams(params);
+      next.delete("edit");
+      return next;
+    }, { replace: true });
+  }
 
   async function saveLocation(event) {
     event.preventDefault();
@@ -28,8 +40,8 @@ export default function BankDetailsPage() {
     setErrors({});
     setLocationError("");
     try {
-      await updateBankLocation(bankId, location);
-      setLocation(null);
+      await updateBankLocation(bankId, locationValues);
+      closeLocation();
       reload();
       showFlashMessage("تم تحديث موقع المؤسسة.");
     } catch (failure) {
@@ -58,22 +70,22 @@ export default function BankDetailsPage() {
                 <div><dt>المنطقة</dt><dd>{bank.area || bank.region}</dd></div>
                 {bank.address && <div><dt>العنوان</dt><dd>{bank.address}</dd></div>}
               </dl>
-              {location ? <form onSubmit={saveLocation}>
+              {editingLocation ? <form onSubmit={saveLocation}>
                 <Notice type="error">{locationError}</Notice>
                 <fieldset disabled={saving}>
-                  <BankLocationFields values={location} errors={errors} onChange={(key, value) => {
-                    setLocation({ ...location, [key]: value, ...(key === "city" && { area: "" }) });
+                  <BankLocationFields values={locationValues} errors={errors} onChange={(key, value) => {
+                    setLocation({ ...locationValues, [key]: value, ...(key === "city" && { area: "" }) });
                     setErrors({});
                   }} />
                   <div className="org-form-actions">
                     <button className="btn btn-primary">حفظ الموقع</button>
-                    <button type="button" className="btn btn-outline-secondary" onClick={() => setLocation(null)}>إلغاء</button>
+                    <button type="button" className="btn btn-outline-secondary" onClick={closeLocation}>إلغاء</button>
                   </div>
                 </fieldset>
               </form> : <button type="button" className="btn btn-outline-primary" onClick={() => {
                 setErrors({});
                 setLocationError("");
-                setLocation({ city: bank.city || "", area: bank.area || "" });
+                setSearchParams({ edit: "location" }, { replace: true });
               }}>تعديل موقع المؤسسة</button>}
               <div className="org-form-actions">
                 {bank.status === "suspended"

@@ -1,16 +1,12 @@
-import { useState } from "react";
-import { apiRequest, getApiErrorMessages } from "../../api";
+import { useCallback, useState } from "react";
+import { apiRequest, getApiErrorMessages, getDonorLocations } from "../../api";
 import OrgShell from "../../components/org/OrgShell";
-import { Field, Notice, TextInput } from "../../components/org/ui";
+import { Field, Notice, Pagination, TextInput } from "../../components/org/ui";
+import { BLOOD_TYPES, normalizeRole, ROLES } from "../../constants/org";
+import { useSession } from "../../context/SessionContext";
 import { showFlashMessage } from "../../flashMessage";
+import useOrgRequest from "../../hooks/useOrgRequest";
 import { getTodayInGaza, mapFieldErrors } from "../../utils/org";
-
-function normalizePhone(value) {
-  return value
-    .trim()
-    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-    .replace(/[\s()-]/g, "");
-}
 
 const HISTORY_LABELS = {
   recorded: "تبرع سابقًا (مسجل)",
@@ -18,52 +14,82 @@ const HISTORY_LABELS = {
   unverified: "بانتظار تأكيد المؤسسة",
 };
 
+const SEARCH_FIELDS = { all: "الكل", name: "الاسم", blood_type: "الفصيلة", phone: "الجوال", area: "المنطقة" };
+
 export default function DonorHistoryPage() {
-  const [phone, setPhone] = useState("");
+  const [query, setQuery] = useState("");
+  const [field, setField] = useState("all");
+  const [tab, setTab] = useState("new");
+  const [pendingPage, setPendingPage] = useState(1);
+  const [results, setResults] = useState(null);
   const [donor, setDonor] = useState(null);
   const [status, setStatus] = useState("");
   const [date, setDate] = useState("");
+  const [bloodType, setBloodType] = useState("");
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
   const todayGaza = getTodayInGaza();
+  const session = useSession();
+  const canVerifyBloodType = normalizeRole(session?.role) === ROLES.REP;
+  const loadPending = useCallback((signal) => tab === "new"
+    ? apiRequest(`/bank/donors?pending=1&page=${pendingPage}`, { signal })
+    : Promise.resolve(null), [pendingPage, tab]);
+  const pending = useOrgRequest(loadPending);
+  const displayed = tab === "new" ? pending.data : results;
+  const loadLocations = useCallback((signal) => field === "area" ? getDonorLocations({ signal }) : Promise.resolve(null), [field]);
+  const locations = useOrgRequest(loadLocations);
+  const areas = [...new Set((locations.data?.data ?? []).flatMap(({ areas }) => areas))];
+  const options = field === "blood_type" ? BLOOD_TYPES : areas;
 
-  async function submit(event, lookup) {
+  function changeQuery(value) {
+    setQuery(value);
+    setDonor(null);
+    setResults(null);
+    setErrors({});
+    setMessage("");
+  }
+
+  function selectDonor(record) {
+    setDonor(record);
+    setStatus(record.history_status === "unverified" ? "" : record.history_status);
+    setDate(record.last_donation_date || "");
+    setBloodType(record.blood_type_verified ? "" : record.blood_type || "");
+    setErrors({});
+    setMessage("");
+  }
+
+  async function search(page = 1) {
+    if (busy) return;
+    setErrors({});
+    setMessage("");
+    const q = query.trim();
+    if (q.length < 2) {
+      setErrors({ q: ["blood_type", "area"].includes(field) ? "اختر قيمة للبحث." : "أدخل حرفين أو رقمين على الأقل للبحث." });
+      return;
+    }
+    setDonor(null);
+    setResults(null);
+    setBusy(true);
+    try {
+      setResults(await apiRequest(`/bank/donors?${new URLSearchParams({ q, field, page })}`));
+    } catch (error) {
+      const fields = mapFieldErrors(error);
+      setErrors(fields);
+      if (!fields.q) setMessage(getApiErrorMessages(error).join(" "));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submit(event) {
     event.preventDefault();
+    if (busy) return;
     setErrors({});
     setMessage("");
 
-    if (lookup) {
-      const normalized = normalizePhone(phone);
-      if (!/^\d{10}$/.test(normalized)) {
-        setErrors({ phone: "أدخل رقم جوال كاملًا من 10 أرقام." });
-        return;
-      }
-      setDonor(null);
-      setBusy(true);
-      try {
-        const result = await apiRequest(`/bank/donors?${new URLSearchParams({ phone: normalized })}`);
-        setDonor(result.data);
-        setStatus(result.data.history_status === "unverified" ? "" : result.data.history_status || "");
-        setDate(result.data.last_donation_date || "");
-      } catch (error) {
-        const fields = mapFieldErrors(error);
-        setErrors(fields);
-        if (!Object.keys(fields).length) {
-          setMessage(
-            error.status === 404
-              ? "تعذّر العثور على متبرع ظاهر للمؤسسات بهذا الرقم."
-              : getApiErrorMessages(error).join(" "),
-          );
-        }
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
-
-    if (!status) {
+    if (!status && !(canVerifyBloodType && bloodType)) {
       setErrors({ history_status: "اختر حالة آخر تبرع." });
       return;
     }
@@ -81,18 +107,24 @@ export default function DonorHistoryPage() {
 
     setBusy(true);
     try {
-      const payload =
-        status === "recorded"
-          ? { history_status: "recorded", last_donation_date: date }
-          : { history_status: "never_donated" };
+      const payload = {
+        ...(status && { history_status: status }),
+        ...(status === "recorded" && { last_donation_date: date }),
+        ...(canVerifyBloodType && bloodType && { blood_type: bloodType }),
+      };
       const result = await apiRequest(`/bank/donors/${donor.id}/donation-history`, {
         method: "PATCH",
         body: JSON.stringify(payload),
       });
-      setDonor(result.data);
-      setStatus(result.data.history_status === "unverified" ? "" : result.data.history_status || "");
-      setDate(result.data.last_donation_date || "");
-      showFlashMessage("تم حفظ سجل آخر تبرع.");
+      selectDonor(result.data);
+      setResults((current) => current && { ...current, data: current.data.map((row) => row.id === result.data.id ? result.data : row) });
+      if (tab === "new") {
+        if (result.data.blood_type_verified) setDonor(null);
+        if (pendingPage > 1 && displayed?.data.length === 1 && result.data.blood_type_verified) {
+          setPendingPage(pendingPage - 1);
+        } else pending.reload();
+      }
+      showFlashMessage(payload.blood_type ? "تم اعتماد فصيلة الدم." : "تم حفظ سجل آخر تبرع.");
     } catch (error) {
       const fields = mapFieldErrors(error);
       setErrors(fields);
@@ -107,39 +139,82 @@ export default function DonorHistoryPage() {
   return (
     <OrgShell title="سجل آخر تبرع">
       <Notice type="error">{message}</Notice>
+      <div className="org-form-actions mb-3" aria-label="قوائم المتبرعين">
+        {[["new", "المتبرعين الجدد"], ["search", "بحث عن متبرع"]].map(([value, label]) => (
+          <button key={value} type="button" className={`btn btn-${tab === value ? "primary" : "outline-secondary"}`}
+            aria-pressed={tab === value} disabled={busy} onClick={() => { setTab(value); changeQuery(""); }}>
+            {label}
+          </button>
+        ))}
+      </div>
 
-      <form className="org-card org-pad" onSubmit={(event) => submit(event, true)} noValidate>
-        <Field
-          id="history-phone"
-          label="جوال المتبرع"
-          required
-          error={errors.phone}
-          hint="أدخل رقم الجوال الكامل من 10 أرقام للتحقق من هوية المتبرع."
-        >
-          <TextInput
-            id="history-phone"
-            ltr
-            required
-            type="tel"
-            maxLength={14}
-            placeholder="0591234567"
-            value={phone}
-            error={errors.phone}
-            onChange={(event) => {
-              setPhone(event.target.value);
-              setDonor(null);
-              setErrors((prev) => ({ ...prev, phone: "" }));
-            }}
-            disabled={busy}
-          />
+      {tab === "search" && <form className="org-card org-pad" onSubmit={(event) => { event.preventDefault(); search(); }} noValidate>
+        <div className="org-form-two" style={{ maxWidth: "32rem" }}>
+        <Field id="history-filter" label="البحث حسب">
+          <select id="history-filter" className="form-select" value={field} disabled={busy} onChange={(event) => {
+            setField(event.target.value);
+            changeQuery("");
+          }}>
+            {Object.entries(SEARCH_FIELDS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
         </Field>
+        <Field
+          id="history-search"
+          label="ابحث عن متبرع"
+          required
+          error={errors.q}
+        >
+          {["blood_type", "area"].includes(field) ? (
+            <select id="history-search" className="form-select" value={query} aria-invalid={!!errors.q}
+              onChange={(event) => changeQuery(event.target.value)} disabled={busy || !options.length}>
+              <option value="">{field === "area" && locations.loading ? "جاري تحميل المناطق…" : `اختر ${SEARCH_FIELDS[field]}`}</option>
+              {options.map((value) => <option key={value} value={value}>{value}</option>)}
+            </select>
+          ) : <TextInput
+            id="history-search"
+            dir="auto"
+            required
+            type={field === "phone" ? "tel" : "search"}
+            maxLength={120}
+            value={query}
+            error={errors.q}
+            placeholder={field === "all" ? "الاسم أو الفصيلة أو الجوال أو المنطقة" : SEARCH_FIELDS[field]}
+            onChange={(event) => changeQuery(event.target.value)}
+            disabled={busy}
+          />}
+        </Field>
+        </div>
+        {field === "area" && locations.error && <Notice type="error">
+          تعذّر تحميل المناطق. <button type="button" className="btn btn-outline-secondary btn-sm" onClick={locations.reload}>إعادة المحاولة</button>
+        </Notice>}
         <button className="btn btn-primary" disabled={busy}>
-          {busy ? "جاري البحث…" : "بحث"}
+          {busy && !donor ? "جاري البحث…" : "بحث"}
         </button>
-      </form>
+      </form>}
+
+      {tab === "new" && pending.loading && <p role="status">جاري تحميل المتبرعين الجدد…</p>}
+      {tab === "new" && pending.error && <Notice type="error">
+        {pending.error.data?.code === "BANK_PROFILE_INCOMPLETE"
+          ? pending.error.data.message
+          : <>{getApiErrorMessages(pending.error).join(" ")} <button type="button" className="btn btn-outline-secondary btn-sm" onClick={pending.reload}>إعادة المحاولة</button></>}
+      </Notice>}
+      {displayed && <section className="org-card org-pad mt-3">
+        <h2 className="org-h2">{tab === "new" ? "بانتظار الاعتماد في مدينتك" : "نتائج البحث"}</h2>
+        {displayed.data.length ? <table className="org-table">
+          <thead><tr><th>الاسم</th><th>الفصيلة</th><th>الجوال</th><th>المنطقة</th><th>السجل</th></tr></thead>
+          <tbody>{displayed.data.map((row) => <tr key={row.id}>
+            <td data-label="الاسم"><span>{row.name}</span></td>
+            <td data-label="الفصيلة"><span><bdi>{row.blood_type || "—"}</bdi>{!row.blood_type_verified && <small className="d-block">غير معتمدة</small>}</span></td>
+            <td data-label="الجوال"><bdi>{row.phone}</bdi></td>
+            <td data-label="المنطقة"><span>{[row.city, row.area].filter(Boolean).join("، ") || "—"}</span></td>
+            <td data-label="السجل"><button type="button" className="btn btn-outline-secondary btn-sm" disabled={busy} onClick={() => selectDonor(row)}>فتح السجل</button></td>
+          </tr>)}</tbody>
+        </table> : <p>{tab === "new" ? "ما في متبرعين بانتظار الاعتماد في مدينتك." : "ما في متبرعين مطابقين للبحث."}</p>}
+        <Pagination meta={displayed.meta} onPage={tab === "new" ? setPendingPage : search} />
+      </section>}
 
       {donor && (
-        <form className="org-card org-pad mt-3" onSubmit={(event) => submit(event, false)} noValidate>
+        <form className="org-card org-pad mt-3" onSubmit={submit} noValidate>
           <h2 className="org-h2">{donor.name}</h2>
           <dl className="org-dl mb-3">
             <div>
@@ -178,11 +253,20 @@ export default function DonorHistoryPage() {
             </div>
           )}
 
-          <Field id="history-status" label="حالة آخر تبرع" required error={errors.history_status}>
+          {canVerifyBloodType && <Field id="history-blood-type" label="اعتماد فصيلة الدم" error={errors.blood_type}>
+            <select id="history-blood-type" className="form-select" value={bloodType} disabled={busy} onChange={(event) => {
+              setBloodType(event.target.value);
+              setErrors((current) => ({ ...current, blood_type: "" }));
+            }}>
+              <option value="">{donor.blood_type_verified ? `الفصيلة المعتمدة ${donor.blood_type}` : "اختر الفصيلة بعد التحقق منها"}</option>
+              {BLOOD_TYPES.map((value) => <option key={value} value={value}>{value}</option>)}
+            </select>
+          </Field>}
+          <Field id="history-status" label="حالة آخر تبرع" required={!canVerifyBloodType || !bloodType} error={errors.history_status}>
             <select
               id="history-status"
               className={`form-select${errors.history_status ? " is-invalid" : ""}`}
-              required
+              required={!canVerifyBloodType || !bloodType}
               disabled={busy}
               value={status}
               onChange={(event) => {

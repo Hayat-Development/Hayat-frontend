@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import DonorPreferences from "../../components/donor/DonorPreferences";
 import DonorEmailChange from "../../components/donor/DonorEmailChange";
 
 import {
@@ -760,44 +761,20 @@ export default function DonorProfilePage() {
                 }}
             />
 
-            <section className="donor-panel">
-                <div className="donor-panel-header">
-                    <h2>تفضيلات التبرع</h2>
-                </div>
-
-                <div className="donor-panel-body">
-                    <div className="donor-preference">
-                        <h3>التوفر للتبرع</h3>
-                        <strong>
-                            {profile.eligible_for_coordination ? "متاح" : "غير متاح"}
-                        </strong>
-                    </div>
-
-                    <div className="donor-preference">
-                        <h3>الظهور لبنوك الدم</h3>
-                        <strong>
-                            {profile.visible_to_banks ? "مفعّل" : "متوقف"}
-                        </strong>
-                    </div>
-
-                    <div className="donor-preference">
-                        <h3>الإشعارات</h3>
-                        <strong>
-                            {profile.notify_enabled ? "مفعّلة" : "متوقفة"}
-                        </strong>
-                    </div>
-
-                    <div className="donor-form-actions">
-                        <Link
-                            to="/donor/eligibility"
-                            className="donor-btn donor-btn-secondary"
-                        >
-                            <i className="ti ti-settings" />
-                            إدارة التفضيلات
-                        </Link>
-                    </div>
-                </div>
-            </section>
+            <DonorPreferences
+                profile={profile}
+                disabled={Boolean(dirty || saving || conflict)}
+                setSaving={setSaving}
+                onProfileUpdate={acceptProfile}
+                onAuthError={(error) => {
+                    if (error.status === 401) {
+                        clearAuth();
+                        navigate("/login", { replace: true });
+                    } else {
+                        setLoadError(error);
+                    }
+                }}
+            />
         </DonorShell>
     );
 }

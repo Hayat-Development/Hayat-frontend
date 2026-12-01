@@ -40,7 +40,17 @@ export default function BanksAdminPage() {
                 <tbody>
                   {visibleBanks.map((bank) => (
                     <tr key={bank.id}>
-                      <td data-label="المؤسسة"><div className="org-cell"><Link className="org-record-link" to={`/admin/banks/${bank.id}`}>{bank.name}</Link><div className="org-sub">{bank.region}</div></div></td>
+                      <td data-label="المؤسسة">
+                        <div className="org-cell">
+                          <Link className="org-record-link" to={`/admin/banks/${bank.id}`}>{bank.name}</Link>
+                          <div className="org-sub">{bank.region}</div>
+                          {(!bank.city || !bank.area) && (
+                            <Link className="btn btn-outline-secondary btn-sm" to={`/admin/banks/${bank.id}?edit=location`}>
+                              تحديد المدينة والمنطقة
+                            </Link>
+                          )}
+                        </div>
+                      </td>
                       <td data-label="الممثل الرسمي">{bank.representative?.name || "لم يُعيَّن بعد"}</td>
                       <td data-label="الحالة">
                         <div className="org-cell">

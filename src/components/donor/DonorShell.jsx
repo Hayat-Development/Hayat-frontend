@@ -12,11 +12,6 @@ const links = [
     text: "نظرة عامة",
   },
   {
-    to: "/donor/eligibility",
-    icon: "ti-heart-check",
-    text: "التوفر والأهلية الأولية",
-  },
-  {
     to: "/donor/profile",
     icon: "ti-user-circle",
     text: "الملف الشخصي",
