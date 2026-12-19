@@ -7,6 +7,7 @@ import { ErrorScreen } from "../../components/org/ui";
 import DonorShell from "../../components/donor/DonorShell";
 import useOrgRequest from "../../hooks/useOrgRequest";
 import "../../styles/donor.css";
+import DonorRequestsSection from "../../components/donor/DonorRequestsSection";
 
 function loadLocalBanks(signal) {
   return apiRequest("/lookups/blood-banks", { signal });
@@ -239,10 +240,10 @@ export default function DonorDashboardPage() {
     profile?.donation_history_status === "unverified"
       ? "بانتظار تأكيد سجل التبرع من المؤسسة"
       : waiting?.is_blocked === true
-      ? "أنت ضمن فترة الانتظار"
-      : waiting?.is_blocked === false
-        ? "لا يوجد منع زمني حالي"
-        : "لم تتوفر بيانات فترة الانتظار";
+        ? "أنت ضمن فترة الانتظار"
+        : waiting?.is_blocked === false
+          ? "لا يوجد منع زمني حالي"
+          : "لم تتوفر بيانات فترة الانتظار";
 
   return (
     <DonorShell title="نظرة عامة">
@@ -344,6 +345,8 @@ export default function DonorDashboardPage() {
         />
       </section>
 
+      <DonorRequestsSection />
+
       <section className="donor-panel">
         <div className="donor-panel-header">
           <h2>التوفر والأهلية الأولية</h2>
@@ -359,7 +362,7 @@ export default function DonorDashboardPage() {
               <strong>
                 {formatDate(
                   waiting?.last_donation_date ??
-                    profile?.last_donation_date
+                  profile?.last_donation_date
                 )}
               </strong>
             </div>

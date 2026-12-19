@@ -8,6 +8,7 @@ import { REQUEST_PRIORITIES, REQUEST_STATUSES } from "../../constants/org";
 import useOrgRequest from "../../hooks/useOrgRequest";
 import { getBloodRequest } from "../../services/requestsApi";
 import { classifyError } from "../../utils/org";
+import RequestResponsesSection from "../../components/org/RequestResponsesSection";
 
 const STATUS_CLASS = { active: "ok", fulfilled: "wait", cancelled: "stop" };
 const PRIORITY_CLASS = { normal: "wait", high: "warn", critical: "stop" };
@@ -86,6 +87,10 @@ export default function BloodRequestDetailsPage() {
                 <dt>التبرعات المؤكدة</dt>
                 <dd>{request.confirmed_donations ?? 0}</dd>
               </div>
+              <div>
+                <dt>القبولات الجارية</dt>
+                <dd>{request.accepted_count ?? "—"}</dd>
+              </div>
               {request.notes && (
                 <div>
                   <dt>تعليمات الحضور</dt>
@@ -130,7 +135,10 @@ export default function BloodRequestDetailsPage() {
               </div>
             )}
           </section>
-
+          <RequestResponsesSection
+            requestId={request.id}
+            onRefresh={reload}
+          />
           {modal === "edit" && (
             <EditRequestModal
               request={request}

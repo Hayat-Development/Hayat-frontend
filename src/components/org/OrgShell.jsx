@@ -6,6 +6,7 @@ import { clearAuth } from "../../utils/org";
 import { logoutUser } from "../../api";
 import { ActionDialog } from "./StatusDialog";
 import { ErrorScreen } from "./ui";
+import NotificationBell from "../shared/NotificationBell";
 
 export default function OrgShell({ title, actions, children }) {
   const s = useSession() || {};
@@ -25,21 +26,21 @@ export default function OrgShell({ title, actions, children }) {
 
   const links = userRole === ROLES.ADMIN
     ? [
-        { to: "/admin/banks", icon: "ti-building-hospital", text: "بنوك الدم" },
-        { to: "/admin/users", icon: "ti-users", text: "المستخدمون" },
-        { to: "/admin/suspended", icon: "ti-ban", text: "الموقوفون" },
-      ]
+      { to: "/admin/banks", icon: "ti-building-hospital", text: "بنوك الدم" },
+      { to: "/admin/users", icon: "ti-users", text: "المستخدمون" },
+      { to: "/admin/suspended", icon: "ti-ban", text: "الموقوفون" },
+    ]
     : suspended ? [] : [
-        { to: "/org", icon: "ti-layout-dashboard", text: "نظرة عامة", end: true },
-        { to: "/org/requests", icon: "ti-droplet", text: "إدارة الطلبات", end: true },
-        { to: "/org/requests/new", icon: "ti-circle-plus", text: "إنشاء طلب دم" },
-        { to: "/org/donor-history", icon: "ti-history", text: "سجل آخر تبرع" },
-        { to: "/org/profile", icon: "ti-building-hospital", text: "الملف المؤسسي" },
-        ...(userRole === ROLES.REP ? [
-          { to: "/org/staff", icon: "ti-users", text: "إدارة الموظفين", end: true },
-          { to: "/org/staff/suspended", icon: "ti-ban", text: "الموظفون الموقوفون" },
-        ] : []),
-      ];
+      { to: "/org", icon: "ti-layout-dashboard", text: "نظرة عامة", end: true },
+      { to: "/org/requests", icon: "ti-droplet", text: "إدارة الطلبات", end: true },
+      { to: "/org/requests/new", icon: "ti-circle-plus", text: "إنشاء طلب دم" },
+      { to: "/org/donor-history", icon: "ti-history", text: "سجل آخر تبرع" },
+      { to: "/org/profile", icon: "ti-building-hospital", text: "الملف المؤسسي" },
+      ...(userRole === ROLES.REP ? [
+        { to: "/org/staff", icon: "ti-users", text: "إدارة الموظفين", end: true },
+        { to: "/org/staff/suspended", icon: "ti-ban", text: "الموظفون الموقوفون" },
+      ] : []),
+    ];
 
   if (!suspended) links.push({ to: "/settings", icon: "ti-settings", text: "الإعدادات" });
 
@@ -63,9 +64,27 @@ export default function OrgShell({ title, actions, children }) {
         {suspended
           ? <ErrorScreen kind="org_suspended" reason={s?.bank?.suspension_reason} />
           : <>
-              <header className="org-head"><h1>{title}</h1>{actions}</header>
-              {children}
-            </>}
+            <header className="org-head">
+              <h1>{title}</h1>
+
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: "12px",
+                }}
+              >
+                {actions}
+
+                {(userRole === ROLES.REP ||
+                  userRole === ROLES.STAFF) && (
+                    <NotificationBell role="bank" />
+                  )}
+              </div>
+            </header>
+            {children}
+          </>}
       </main>
       {confirmingLogout && (
         <ActionDialog title="تسجيل الخروج" text="هل تريد تسجيل الخروج من منصة حياة؟"

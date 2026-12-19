@@ -34,7 +34,9 @@ export function EditRequestModal({ request, onSaved, onClosedConflict, onCancel 
   const [saving, setSaving] = useState(false);
   const submitting = useRef(false);
 
-  const lockedBloodType = Number(request.confirmed_donations || 0) > 0;
+  const lockedBloodType =
+  Number(request.confirmed_donations || 0) > 0 ||
+  Number(request.accepted_count || 0) > 0;
   const minUnits = Math.max(1, Number(request.confirmed_donations || 0));
   const hasChanges =
     draft.blood_type !== request.blood_type ||

@@ -1,81 +1,81 @@
 import { MESSAGES, canonicalCode } from "./constants/org";
 
 export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ||
-  import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV ? "/api/v1" : "https://hayat-backend-lh8k.onrender.com/api/v1")
+    import.meta.env.VITE_API_BASE_URL ||
+    import.meta.env.VITE_API_URL ||
+    (import.meta.env.DEV ? "/api/v1" : "https://hayat-backend-lh8k.onrender.com/api/v1")
 )
-  .replace(/^\[|\]$/g, "")
-  .trim().replace(/\/$/, "");
+    .replace(/^\[|\]$/g, "")
+    .trim().replace(/\/$/, "");
 
 const DEFAULT_TIMEOUT_MS = 60000;
 
 function clearExpiredSession() {
-  localStorage.removeItem("hayat_token");
-  localStorage.removeItem("hayat_user");
-  sessionStorage.removeItem("hayat_challenge_id");
-  sessionStorage.setItem("hayat_auth_notice", "انتهت صلاحية الجلسة. يرجى تسجيل الدخول مجددًا.");
-  if (typeof window !== "undefined" && window.location.pathname !== "/login") {
-    window.location.replace("/login");
-  }
+    localStorage.removeItem("hayat_token");
+    localStorage.removeItem("hayat_user");
+    sessionStorage.removeItem("hayat_challenge_id");
+    sessionStorage.setItem("hayat_auth_notice", "انتهت صلاحية الجلسة. يرجى تسجيل الدخول مجددًا.");
+    if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+        window.location.replace("/login");
+    }
 }
 
 export async function apiRequest(path, options = {}) {
-  const token = localStorage.getItem("hayat_token");
+    const token = localStorage.getItem("hayat_token");
 
-  const publicPaths = [
-    "/auth/register",
-    "/auth/login",
-    "/auth/email",
-    "/auth/email/verify",
-    "/auth/email/resend",
-    "/auth/forgot-password",
-    "/auth/reset-password",
-  ];
+    const publicPaths = [
+        "/auth/register",
+        "/auth/login",
+        "/auth/email",
+        "/auth/email/verify",
+        "/auth/email/resend",
+        "/auth/forgot-password",
+        "/auth/reset-password",
+    ];
 
-  const needsToken = token && !publicPaths.includes(path);
-  const timeoutController = new AbortController();
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  const timer = setTimeout(() => timeoutController.abort(new DOMException("Request timed out", "TimeoutError")), timeoutMs);
+    const needsToken = token && !publicPaths.includes(path);
+    const timeoutController = new AbortController();
+    const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    const timer = setTimeout(() => timeoutController.abort(new DOMException("Request timed out", "TimeoutError")), timeoutMs);
 
-  let signal = timeoutController.signal;
-  if (options.signal && typeof AbortSignal.any === "function") {
-    signal = AbortSignal.any([options.signal, timeoutController.signal]);
-  } else if (options.signal) {
-    if (options.signal.aborted) timeoutController.abort(options.signal.reason);
-    else options.signal.addEventListener("abort", () => timeoutController.abort(options.signal.reason), { once: true });
-  }
-
-  let response;
-  try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
-      signal,
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-        ...(needsToken ? { Authorization: `Bearer ${token}` } : {}),
-        ...(options.headers || {}),
-      },
-    });
-  } finally {
-    clearTimeout(timer);
-  }
-
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    if (response.status === 401 && needsToken && path !== "/auth/me" && path !== "/auth/logout") {
-      clearExpiredSession();
+    let signal = timeoutController.signal;
+    if (options.signal && typeof AbortSignal.any === "function") {
+        signal = AbortSignal.any([options.signal, timeoutController.signal]);
+    } else if (options.signal) {
+        if (options.signal.aborted) timeoutController.abort(options.signal.reason);
+        else options.signal.addEventListener("abort", () => timeoutController.abort(options.signal.reason), { once: true });
     }
-    const error = new Error(data.message || "حدث خطأ أثناء الاتصال بالخادم");
-    error.status = response.status;
-    error.retryAfter = Number(response.headers.get("Retry-After"));
-    error.data = data;
-    throw error;
-  }
 
-  return data;
+    let response;
+    try {
+        response = await fetch(`${API_BASE_URL}${path}`, {
+            ...options,
+            signal,
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+                ...(needsToken ? { Authorization: `Bearer ${token}` } : {}),
+                ...(options.headers || {}),
+            },
+        });
+    } finally {
+        clearTimeout(timer);
+    }
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        if (response.status === 401 && needsToken && path !== "/auth/me" && path !== "/auth/logout") {
+            clearExpiredSession();
+        }
+        const error = new Error(data.message || "حدث خطأ أثناء الاتصال بالخادم");
+        error.status = response.status;
+        error.retryAfter = Number(response.headers.get("Retry-After"));
+        error.data = data;
+        throw error;
+    }
+
+    return data;
 }
 
 
@@ -333,3 +333,55 @@ export const resendDonorEmail = () =>
 // Cancel email change
 export const cancelDonorEmail = () =>
     donorEmail("change", "DELETE");
+
+/* =========================================
+         Sprint 5 - Donor Requests API
+========================================= */
+
+// Get active donor commitment
+export function getDonorActiveCommitment(signal) {
+    return apiRequest("/donor/active-commitment", {
+        signal,
+    });
+}
+
+// Get matched blood requests
+export function listDonorRequests(filters = {}, signal) {
+    const params = new URLSearchParams();
+
+    Object.entries(filters).forEach(([key, value]) => {
+        if (
+            value !== undefined &&
+            value !== null &&
+            String(value) !== ""
+        ) {
+            params.set(key, String(value));
+        }
+    });
+
+    const query = params.toString();
+
+    return apiRequest(
+        query ? `/donor/requests?${query}` : "/donor/requests",
+        { signal }
+    );
+}
+
+// Get blood request details
+export function getDonorRequestDetails(id, signal) {
+    return apiRequest(
+        `/donor/requests/${encodeURIComponent(id)}`,
+        { signal }
+    );
+}
+
+// Accept, decline or withdraw a response
+export function respondToDonorRequest(id, status) {
+    return apiRequest(
+        `/donor/requests/${encodeURIComponent(id)}/response`,
+        {
+            method: "PUT",
+            body: JSON.stringify({ status }),
+        }
+    );
+}

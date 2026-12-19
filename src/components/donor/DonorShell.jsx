@@ -4,6 +4,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { clearAuth } from "../../utils/org";
 import { logoutUser } from "../../api";
 import { ActionDialog } from "../org/StatusDialog";
+import NotificationBell from "../shared/NotificationBell";
 
 const links = [
   {
@@ -114,7 +115,18 @@ export default function DonorShell({
       <main className="org-main" id="main-content">
         <header className="org-head">
           <h1>{title}</h1>
-          {actions}
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "12px",
+            }}
+          >
+            {actions}
+            <NotificationBell role="donor" />
+          </div>
         </header>
 
         {children}
