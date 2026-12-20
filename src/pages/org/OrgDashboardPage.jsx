@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { Link } from "react-router-dom";
 import OrgShell from "../../components/org/OrgShell";
-import { apiRequest, getApiErrorMessages } from "../../api";
+import { getApiErrorMessages } from "../../api";
 import { Notice, StatusChip, TableSkeleton } from "../../components/org/ui";
 import { REQUEST_PRIORITIES, REQUEST_STATUSES, ROLES, normalizeRole } from "../../constants/org";
 import { useSession } from "../../context/SessionContext";
@@ -24,45 +24,49 @@ export default function OrgDashboardPage({ profile = false }) {
       listBloodRequests({ sort: "latest", page: 1 }, signal),
     ]);
     return {
+      totalCount: latestRes.meta?.total ?? latestRes.data?.length ?? 0,
       activeCount: activeRes.meta?.total ?? activeRes.data?.length ?? 0,
       latest: (latestRes.data || []).slice(0, 5),
     };
   }, [profile]);
-  const fetchNotices = useCallback((signal) => profile ? Promise.resolve(null) : apiRequest("/bank/notifications", { signal }), [profile]);
-  const notices = useOrgRequest(fetchNotices);
 
   const { data: overview, loading, error, reload } = useOrgRequest(fetchOverview);
 
   return (
     <OrgShell
       title={title}
-      actions={bank?.status && <StatusChip status={bank.status} label={bank.status === "active" ? "الحساب فعال" : undefined} />}
+      actions={<>
+        {bank?.status && <StatusChip status={bank.status} label={bank.status === "active" ? "الحساب فعال" : undefined} />}
+        {!profile && (
+          <Link to="/org/requests/new" className="btn btn-primary">
+            <i className="ti ti-plus" aria-hidden="true" /> إنشاء طلب دم
+          </Link>
+        )}
+      </>}
     >
       {!profile && (
         <>
           <p className="org-sub mb-3">أهلًا {name || "بك"}، هذه نظرة عامة على نشاط مؤسستك.</p>
-          <Link className="btn btn-outline-secondary mb-3" to="/org/notifications">
-            الإشعارات{notices.data && ` · ${notices.data.meta.unread_count} غير مقروء`}
-          </Link>
           {error && (
             <div className="mb-3">
               <Notice type="error">تعذّر تحميل نشاط المؤسسة. {getApiErrorMessages(error).join(" ")}</Notice>
               <button type="button" className="btn btn-outline-secondary mt-2" onClick={reload}>إعادة المحاولة</button>
             </div>
           )}
-          <section className="org-card org-pad mb-3" style={{ maxWidth: "340px" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
-              <div>
-                <div className="org-sub" style={{ marginBottom: "4px" }}>طلبات نشطة</div>
-                <strong style={{ fontSize: "1.9rem", lineHeight: 1.2 }}>
-                  {loading ? "…" : overview?.activeCount ?? "—"}
-                </strong>
-                <div className="org-sub" style={{ fontSize: ".8rem", marginTop: "4px" }}>في نطاق مؤسستك</div>
-              </div>
-              <span className="org-chip org-chip-ok" style={{ padding: "10px" }}>
-                <i className="ti ti-droplet" aria-hidden="true" style={{ fontSize: "1.4rem" }} />
-              </span>
+          <section className="org-overview mb-3" aria-label="ملخص نشاط المؤسسة">
+            <div className="org-card org-pad org-metric">
+              <i className="ti ti-droplet" aria-hidden="true" />
+              <div>الطلبات النشطة<strong>{loading ? "…" : overview?.activeCount ?? "—"}</strong></div>
             </div>
+            <div className="org-card org-pad org-metric">
+              <i className="ti ti-list-details" aria-hidden="true" />
+              <div>إجمالي الطلبات<strong>{loading ? "…" : overview?.totalCount ?? "—"}</strong></div>
+            </div>
+            <Link to="/org/donor-history?tab=search" className="org-op">
+              <i className="ti ti-user-search" aria-hidden="true" />
+              <strong>البحث عن متبرع</strong>
+              <span>فتح السجل وتحديث آخر تبرع</span>
+            </Link>
           </section>
 
           <section className="org-card org-pad mb-4">
@@ -78,7 +82,7 @@ export default function OrgDashboardPage({ profile = false }) {
                 <thead>
                   <tr>
                     <th>الفصيلة / الأولوية</th>
-                    <th>الوحدات</th>
+                    <th>الوحدات (المؤكد / المطلوب)</th>
                     <th>القبولات الجارية</th>
                     <th>الحالة</th>
                     <th>تاريخ النشر</th>
@@ -96,7 +100,7 @@ export default function OrgDashboardPage({ profile = false }) {
                           </span>
                         </div>
                       </td>
-                      <td data-label="الوحدات">{row.confirmed_donations ?? 0} / {row.units}</td>
+                      <td data-label="المؤكد من المطلوب">{row.confirmed_donations ?? 0} من {row.units}</td>
                       <td data-label="القبولات الجارية">{row.accepted_count ?? 0}</td>
                       <td data-label="الحالة">
                         <span className={`org-chip org-chip-${STATUS_CLASS[row.status] || "wait"}`}>
@@ -116,7 +120,7 @@ export default function OrgDashboardPage({ profile = false }) {
         </>
       )}
 
-      <div className="org-form-two">
+      <div className="org-form-two org-account-cards">
         <section className="org-card org-pad">
           <h2 className="org-h2">بيانات المؤسسة</h2>
           <dl className="org-dl">

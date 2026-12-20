@@ -134,7 +134,7 @@ export default function BloodRequestsPage() {
                           </div>
                         </td>
                         <td data-label="المؤسسة">{row.bank?.name || "—"}</td>
-                        <td data-label="الوحدات">{row.confirmed_donations ?? 0} / {row.units}</td>
+                        <td data-label="المؤكد من المطلوب">{row.confirmed_donations ?? 0} من {row.units}</td>
                         <td data-label="القبولات الجارية">{row.accepted_count ?? 0}</td>
                         <td data-label="الحالة">
                           <span className={`org-chip org-chip-${STATUS_CLASS[row.status] || "wait"}`}>

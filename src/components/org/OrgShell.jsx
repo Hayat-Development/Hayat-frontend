@@ -6,6 +6,7 @@ import { clearAuth } from "../../utils/org";
 import { logoutUser } from "../../api";
 import { ActionDialog } from "./StatusDialog";
 import { ErrorScreen } from "./ui";
+import NotificationBell from "../shared/NotificationBell";
 
 function NavGroup({ id, title, icon, links, onNavigate }) {
   const active = links.some((link) => link.active);
@@ -75,11 +76,11 @@ export default function OrgShell({ title, actions, children }) {
       <aside className={`org-side${open ? " is-open" : ""}`}>
         <div className="org-side-head">
           <span className="org-brand"><img src="/assets/img/hayat-logo-symbol.png" alt="" width="26" height="32" />حياة</span>
-          <button type="button" className="org-burger" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="القائمة">
+          <button type="button" className="org-burger" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="org-navigation" aria-label={open ? "إغلاق القائمة" : "فتح القائمة"}>
             <i className={`ti ${open ? "ti-x" : "ti-menu-2"}`} />
           </button>
         </div>
-        <nav className="org-nav" aria-label="التنقل الرئيسي">
+        <nav id="org-navigation" className="org-nav" aria-label="التنقل الرئيسي">
           {userRole === ROLES.ADMIN
             ? adminLinks.map((link) => <NavLink key={link.to} to={link.to} className="org-nav-item" onClick={() => setOpen(false)}>
                 <i className={`ti ${link.icon}`} aria-hidden="true" />{link.text}
@@ -98,7 +99,13 @@ export default function OrgShell({ title, actions, children }) {
         {suspended
           ? <ErrorScreen kind="org_suspended" reason={s?.bank?.suspension_reason} />
           : <>
-              <header className="org-head"><h1>{title}</h1>{actions}</header>
+              <header className="org-head">
+                <h1>{title}</h1>
+                <div className="org-head-actions">
+                  {actions}
+                  {(userRole === ROLES.REP || userRole === ROLES.STAFF) && <NotificationBell role="bank" />}
+                </div>
+              </header>
               {children}
             </>}
       </main>

@@ -17,6 +17,7 @@ import ForgotPasswordPage from "./pages/org/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/org/ResetPasswordPage";
 import "./App.css";
 import "./styles/org.css";
+import "./styles/notifications.css";
 import { ErrorScreen } from "./components/org/ui";
 import RoleRoute from "./components/org/RoleRoute";
 import { ROLES } from "./constants/org";
@@ -34,13 +35,18 @@ import BloodRequestCandidatesPage from "./pages/org/BloodRequestCandidatesPage";
 import DonorHistoryPage from "./pages/org/DonorHistoryPage";
 import SuspendedPage from "./pages/org/SuspendedPage";
 import DonorDashboardPage from "./pages/donor/DonorDashboardPage";
-import DonorRequestsPage, { DonorRequestDetailsPage } from "./pages/donor/DonorRequestsPage";
-import RequestNotificationsPage from "./pages/RequestNotificationsPage";
+import DonorRequestsPage from "./pages/donor/DonorRequestsPage";
+import DonorRequestDetailsPage from "./pages/donor/DonorRequestDetailsPage";
+import NotificationsPage from "./pages/shared/NotificationsPage";
 import DonorProfilePage from "./pages/donor/DonorProfilePage";
 
 
 function PageTitle() {
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname, hash]);
 
   useEffect(() => {
     const titles = {
@@ -62,7 +68,7 @@ function PageTitle() {
       "/org/staff": "إدارة الموظفين",
       "/org/requests": "إدارة الطلبات",
       "/org/requests/new": "إنشاء طلب دم",
-      "/org/donor-history": "سجل آخر تبرع",
+      "/org/donor-history": new URLSearchParams(search).get("tab") === "search" ? "البحث عن متبرع" : "سجل آخر تبرع",
       "/org/notifications": "الإشعارات",
       "/settings": "الإعدادات",
       "/donor/profile": "الملف الشخصي",
@@ -79,7 +85,7 @@ function PageTitle() {
           : "الصفحة غير موجودة";
 
     document.title = `حياة | ${titles[pathname] || dynamicTitle}`;
-  }, [pathname]);
+  }, [pathname, search]);
 
   return null;
 }
@@ -103,7 +109,7 @@ function App() {
           <Route path="/donor/profile" element={<DonorProfilePage />} />
           <Route path="/donor/requests" element={<DonorRequestsPage />} />
           <Route path="/donor/requests/:id" element={<DonorRequestDetailsPage />} />
-          <Route path="/donor/notifications" element={<RequestNotificationsPage />} />
+          <Route path="/donor/notifications" element={<NotificationsPage role="donor" />} />
           <Route path="/donor/eligibility" element={<Navigate to="/donor/profile" replace />} />
         </Route>
         <Route element={<RoleRoute allow={[ROLES.ADMIN]} />}>
@@ -125,7 +131,7 @@ function App() {
           <Route path="/org/requests/:id" element={<BloodRequestDetailsPage />} />
           <Route path="/org/requests/:id/candidates" element={<BloodRequestCandidatesPage />} />
           <Route path="/org/donor-history" element={<DonorHistoryPage />} />
-          <Route path="/org/notifications" element={<RequestNotificationsPage bank />} />
+          <Route path="/org/notifications" element={<NotificationsPage role="bank" />} />
           <Route path="/institution/dashboard" element={<Navigate to="/org" replace />} />
           <Route path="/institution/profile" element={<Navigate to="/org/profile" replace />} />
         </Route>

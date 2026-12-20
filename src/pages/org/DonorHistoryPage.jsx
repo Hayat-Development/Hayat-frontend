@@ -148,10 +148,10 @@ function DonorHistory({ tab, setTab }) {
   }
 
   return (
-    <OrgShell title="سجل آخر تبرع">
+    <OrgShell title={tab === "search" ? "البحث عن متبرع" : "سجل آخر تبرع"}>
       <Notice type="error">{message}</Notice>
       <div className="org-form-actions mb-3" aria-label="قوائم المتبرعين">
-        {[["new", "المتبرعين الجدد"], ["search", "بحث عن متبرع"]].map(([value, label]) => (
+        {[["new", "المتبرعون الجدد"], ["search", "بحث عن متبرع"]].map(([value, label]) => (
           <button key={value} type="button" className={`btn btn-${tab === value ? "primary" : "outline-secondary"}`}
             aria-pressed={tab === value} disabled={busy} onClick={() => { if (tab !== value) setTab(value); }}>
             {label}

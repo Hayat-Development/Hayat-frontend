@@ -290,7 +290,7 @@ export default function LandingPage() {
       </h2>
       <p className="mb-0">ابدأ من حسابك، وخلّي عطاؤك أقرب.
       </p>
-      </div><a className="btn btn-primary px-4" href="register.html">ابدأ مع حياة <i className="ti ti-arrow-left" aria-hidden="true"></i></a>
+      </div><Link className="btn btn-primary px-4" to="/register">ابدأ مع حياة <i className="ti ti-arrow-left" aria-hidden="true"></i></Link>
       </div>
       </div>
       </div>
