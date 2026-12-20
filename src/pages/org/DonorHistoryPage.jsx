@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { apiRequest, getApiErrorMessages, getDonorLocations } from "../../api";
 import OrgShell from "../../components/org/OrgShell";
 import { Field, Notice, Pagination, TextInput } from "../../components/org/ui";
@@ -17,9 +18,19 @@ const HISTORY_LABELS = {
 const SEARCH_FIELDS = { all: "الكل", name: "الاسم", blood_type: "الفصيلة", phone: "الجوال", area: "المنطقة" };
 
 export default function DonorHistoryPage() {
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "search" ? "search" : "new";
+  return <DonorHistory key={tab} tab={tab} setTab={(value) => {
+    const next = new URLSearchParams(params);
+    if (value === "search") next.set("tab", "search");
+    else next.delete("tab");
+    setParams(next);
+  }} />;
+}
+
+function DonorHistory({ tab, setTab }) {
   const [query, setQuery] = useState("");
   const [field, setField] = useState("all");
-  const [tab, setTab] = useState("new");
   const [pendingPage, setPendingPage] = useState(1);
   const [results, setResults] = useState(null);
   const [donor, setDonor] = useState(null);
@@ -142,7 +153,7 @@ export default function DonorHistoryPage() {
       <div className="org-form-actions mb-3" aria-label="قوائم المتبرعين">
         {[["new", "المتبرعين الجدد"], ["search", "بحث عن متبرع"]].map(([value, label]) => (
           <button key={value} type="button" className={`btn btn-${tab === value ? "primary" : "outline-secondary"}`}
-            aria-pressed={tab === value} disabled={busy} onClick={() => { setTab(value); changeQuery(""); }}>
+            aria-pressed={tab === value} disabled={busy} onClick={() => { if (tab !== value) setTab(value); }}>
             {label}
           </button>
         ))}

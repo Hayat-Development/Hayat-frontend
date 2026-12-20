@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { Link } from "react-router-dom";
 import OrgShell from "../../components/org/OrgShell";
-import { getApiErrorMessages } from "../../api";
+import { apiRequest, getApiErrorMessages } from "../../api";
 import { Notice, StatusChip, TableSkeleton } from "../../components/org/ui";
 import { REQUEST_PRIORITIES, REQUEST_STATUSES, ROLES, normalizeRole } from "../../constants/org";
 import { useSession } from "../../context/SessionContext";
@@ -28,28 +28,22 @@ export default function OrgDashboardPage({ profile = false }) {
       latest: (latestRes.data || []).slice(0, 5),
     };
   }, [profile]);
+  const fetchNotices = useCallback((signal) => profile ? Promise.resolve(null) : apiRequest("/bank/notifications", { signal }), [profile]);
+  const notices = useOrgRequest(fetchNotices);
 
   const { data: overview, loading, error, reload } = useOrgRequest(fetchOverview);
 
   return (
     <OrgShell
       title={title}
-      actions={
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-          {bank?.status && (
-            <StatusChip status={bank.status} label={bank.status === "active" ? "الحساب فعال" : undefined} />
-          )}
-          {!profile && (
-            <Link to="/org/requests/new" className="btn btn-primary">
-              <i className="ti ti-plus" /> إنشاء طلب دم
-            </Link>
-          )}
-        </div>
-      }
+      actions={bank?.status && <StatusChip status={bank.status} label={bank.status === "active" ? "الحساب فعال" : undefined} />}
     >
       {!profile && (
         <>
           <p className="org-sub mb-3">أهلًا {name || "بك"}، هذه نظرة عامة على نشاط مؤسستك.</p>
+          <Link className="btn btn-outline-secondary mb-3" to="/org/notifications">
+            الإشعارات{notices.data && ` · ${notices.data.meta.unread_count} غير مقروء`}
+          </Link>
           {error && (
             <div className="mb-3">
               <Notice type="error">تعذّر تحميل نشاط المؤسسة. {getApiErrorMessages(error).join(" ")}</Notice>
@@ -85,6 +79,7 @@ export default function OrgDashboardPage({ profile = false }) {
                   <tr>
                     <th>الفصيلة / الأولوية</th>
                     <th>الوحدات</th>
+                    <th>القبولات الجارية</th>
                     <th>الحالة</th>
                     <th>تاريخ النشر</th>
                     <th>الإجراء</th>
@@ -102,6 +97,7 @@ export default function OrgDashboardPage({ profile = false }) {
                         </div>
                       </td>
                       <td data-label="الوحدات">{row.confirmed_donations ?? 0} / {row.units}</td>
+                      <td data-label="القبولات الجارية">{row.accepted_count ?? 0}</td>
                       <td data-label="الحالة">
                         <span className={`org-chip org-chip-${STATUS_CLASS[row.status] || "wait"}`}>
                           {REQUEST_STATUSES[row.status] || row.status}
@@ -141,26 +137,18 @@ export default function OrgDashboardPage({ profile = false }) {
         </section>
       </div>
 
-      {!profile && (
-        <>
-          <h2 className="org-h2 mt-4">وظائف المؤسسة</h2>
+      {profile && isRepresentative && (
+        <section className="mt-4" aria-labelledby="institution-team">
+          <h2 className="org-h2" id="institution-team">فريق المؤسسة</h2>
           <div className="org-ops">
-            <Link to="/org/requests" className="org-op">
-              <i className="ti ti-droplet" /><strong>إدارة الطلبات</strong><span>متابعة الطلبات وعرض المرشحين</span>
+            <Link to="/org/staff" className="org-op">
+              <i className="ti ti-users" aria-hidden="true" /><strong>إدارة الموظفين</strong><span>عرض الفريق وإضافة موظف</span>
             </Link>
-            <Link to="/org/requests/new" className="org-op">
-              <i className="ti ti-circle-plus" /><strong>إنشاء طلب دم</strong><span>نشر طلب جديد من مؤسستك</span>
+            <Link to="/org/staff/suspended" className="org-op">
+              <i className="ti ti-ban" aria-hidden="true" /><strong>الموظفون الموقوفون</strong><span>عرض الحسابات الموقوفة وإعادة تفعيلها</span>
             </Link>
-            <Link to="/org/donor-history" className="org-op">
-              <i className="ti ti-history" /><strong>سجل آخر تبرع</strong><span>تسجيل التاريخ بعد مراجعة المتبرع</span>
-            </Link>
-            {isRepresentative && (
-              <Link to="/org/staff" className="org-op">
-                <i className="ti ti-users" /><strong>إدارة الموظفين</strong><span>إضافة الفريق وإيقافه وإعادة تفعيله</span>
-              </Link>
-            )}
           </div>
-        </>
+        </section>
       )}
     </OrgShell>
   );

@@ -88,6 +88,11 @@
 .org-nav-item.is-soon, .org-logout { color: var(--o-mute); }
 .org-nav-item.is-soon:hover { background: transparent; }
 .org-nav-item small { margin-inline-start: auto; font-size: .72rem; }
+.org-nav-chevron { margin-inline-start: auto; }
+.org-nav-submenu { padding-inline-start: 1rem; margin-block: .2rem .35rem; }
+.org-nav-submenu .org-nav-item { font-size: .9rem; min-height: 40px; }
+.org-notice-link, .org-notice-link:hover { color: #174f46; text-decoration: none; }
+.org-notice-link:focus-visible { outline: 2px solid #174f46; outline-offset: 3px; }
 
 .org-main { min-width: 0; padding: clamp(12px, 3vw, 36px); padding-block-end: 44px; }
 .org-head {

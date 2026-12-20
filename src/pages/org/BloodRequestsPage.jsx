@@ -116,6 +116,7 @@ export default function BloodRequestsPage() {
                       <th>الفصيلة / الأولوية</th>
                       <th>المؤسسة</th>
                       <th>الوحدات (المؤكد / المطلوب)</th>
+                      <th>القبولات الجارية</th>
                       <th>الحالة</th>
                       <th>تاريخ النشر</th>
                       <th>الإجراء</th>
@@ -134,6 +135,7 @@ export default function BloodRequestsPage() {
                         </td>
                         <td data-label="المؤسسة">{row.bank?.name || "—"}</td>
                         <td data-label="الوحدات">{row.confirmed_donations ?? 0} / {row.units}</td>
+                        <td data-label="القبولات الجارية">{row.accepted_count ?? 0}</td>
                         <td data-label="الحالة">
                           <span className={`org-chip org-chip-${STATUS_CLASS[row.status] || "wait"}`}>
                             {REQUEST_STATUSES[row.status] || row.status}

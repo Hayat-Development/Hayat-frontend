@@ -10,6 +10,7 @@ import {
 } from "react-router-dom";
 
 import Login from "./pages/org/Login";
+import LandingPage, { HowItWorksPage } from "./pages/LandingPage";
 import Register from "./pages/org/Register";
 import VerifyEmail from "./pages/org/VerifyEmail";
 import ForgotPasswordPage from "./pages/org/ForgotPasswordPage";
@@ -33,6 +34,8 @@ import BloodRequestCandidatesPage from "./pages/org/BloodRequestCandidatesPage";
 import DonorHistoryPage from "./pages/org/DonorHistoryPage";
 import SuspendedPage from "./pages/org/SuspendedPage";
 import DonorDashboardPage from "./pages/donor/DonorDashboardPage";
+import DonorRequestsPage, { DonorRequestDetailsPage } from "./pages/donor/DonorRequestsPage";
+import RequestNotificationsPage from "./pages/RequestNotificationsPage";
 import DonorProfilePage from "./pages/donor/DonorProfilePage";
 
 
@@ -41,6 +44,8 @@ function PageTitle() {
 
   useEffect(() => {
     const titles = {
+      "/": "عطاؤك حياة",
+      "/how-it-works": "كيف تعمل حياة؟",
       "/login": "تسجيل الدخول",
       "/register": "إنشاء حساب",
       "/verify-email": "تأكيد البريد الإلكتروني",
@@ -58,15 +63,18 @@ function PageTitle() {
       "/org/requests": "إدارة الطلبات",
       "/org/requests/new": "إنشاء طلب دم",
       "/org/donor-history": "سجل آخر تبرع",
+      "/org/notifications": "الإشعارات",
       "/settings": "الإعدادات",
       "/donor/profile": "الملف الشخصي",
+      "/donor/requests": "طلبات الدم",
+      "/donor/notifications": "الإشعارات",
     };
 
     const dynamicTitle = pathname.startsWith("/admin/banks/")
       ? "تفاصيل المؤسسة"
       : /^\/org\/requests\/[^/]+\/candidates$/.test(pathname)
         ? "المتبرعون المرشحون"
-        : /^\/org\/requests\/[^/]+$/.test(pathname)
+        : /^\/(org|donor)\/requests\/[^/]+$/.test(pathname)
           ? "تفاصيل طلب الدم"
           : "الصفحة غير موجودة";
 
@@ -82,7 +90,8 @@ function App() {
       <PageTitle />
       <FlashMessage />
       <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/how-it-works" element={<HowItWorksPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
@@ -92,6 +101,9 @@ function App() {
         <Route element={<RoleRoute allow={[ROLES.DONOR]} redirectUnauthorizedRole />}>
           <Route path="/dashboard" element={<DonorDashboardPage />} />
           <Route path="/donor/profile" element={<DonorProfilePage />} />
+          <Route path="/donor/requests" element={<DonorRequestsPage />} />
+          <Route path="/donor/requests/:id" element={<DonorRequestDetailsPage />} />
+          <Route path="/donor/notifications" element={<RequestNotificationsPage />} />
           <Route path="/donor/eligibility" element={<Navigate to="/donor/profile" replace />} />
         </Route>
         <Route element={<RoleRoute allow={[ROLES.ADMIN]} />}>
@@ -113,6 +125,7 @@ function App() {
           <Route path="/org/requests/:id" element={<BloodRequestDetailsPage />} />
           <Route path="/org/requests/:id/candidates" element={<BloodRequestCandidatesPage />} />
           <Route path="/org/donor-history" element={<DonorHistoryPage />} />
+          <Route path="/org/notifications" element={<RequestNotificationsPage bank />} />
           <Route path="/institution/dashboard" element={<Navigate to="/org" replace />} />
           <Route path="/institution/profile" element={<Navigate to="/org/profile" replace />} />
         </Route>

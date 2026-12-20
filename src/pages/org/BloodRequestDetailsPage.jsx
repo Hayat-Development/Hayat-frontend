@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import BloodRequestResponses from "../../components/org/BloodRequestResponses";
 import { Link, useParams } from "react-router-dom";
 import { getApiErrorMessages } from "../../api";
 import OrgShell from "../../components/org/OrgShell";
@@ -86,6 +87,7 @@ export default function BloodRequestDetailsPage() {
                 <dt>التبرعات المؤكدة</dt>
                 <dd>{request.confirmed_donations ?? 0}</dd>
               </div>
+              <div><dt>القبولات الجارية</dt><dd>{request.accepted_count ?? 0}</dd></div>
               {request.notes && (
                 <div>
                   <dt>تعليمات الحضور</dt>
@@ -130,6 +132,7 @@ export default function BloodRequestDetailsPage() {
               </div>
             )}
           </section>
+          <BloodRequestResponses key={`${id}:${request.status}`} id={id} />
 
           {modal === "edit" && (
             <EditRequestModal

@@ -12,6 +12,16 @@ const links = [
     text: "نظرة عامة",
   },
   {
+    to: "/donor/requests",
+    icon: "ti-droplet",
+    text: "طلبات الدم",
+  },
+  {
+    to: "/donor/notifications",
+    icon: "ti-bell",
+    text: "الإشعارات",
+  },
+  {
     to: "/donor/profile",
     icon: "ti-user-circle",
     text: "الملف الشخصي",

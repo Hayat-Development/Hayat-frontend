@@ -8,6 +8,8 @@ import { BLOOD_TYPES, canonicalCode } from "../../constants/org";
 import useDebounce from "../../hooks/useDebounce";
 import useOrgRequest from "../../hooks/useOrgRequest";
 import { listRequestCandidates } from "../../services/requestsApi";
+import { coordinationAction } from "../../services/coordinationApi";
+import { showFlashMessage } from "../../flashMessage";
 import { classifyError } from "../../utils/org";
 
 export default function BloodRequestCandidatesPage() {
@@ -15,6 +17,8 @@ export default function BloodRequestCandidatesPage() {
   const [searchInput, setSearchInput] = useState("");
   const [bloodType, setBloodType] = useState("");
   const [page, setPage] = useState(1);
+  const [sending, setSending] = useState(null);
+  const [inviteError, setInviteError] = useState("");
   const debouncedQuery = useDebounce(searchInput.trim(), 300);
 
   const fetchCandidates = useCallback(
@@ -25,6 +29,22 @@ export default function BloodRequestCandidatesPage() {
   const errorKind = error && classifyError(error);
   const isClosed = error?.status === 409 && canonicalCode(error.data?.code) === "REQUEST_CLOSED";
 
+  async function invite(donor) {
+    if (sending !== null) return;
+    setSending(donor.id);
+    setInviteError("");
+    try {
+      await coordinationAction(`/bank/requests/${encodeURIComponent(id)}/invitations`, "POST", { donor_id: donor.id });
+      showFlashMessage("تم إرسال دعوة التبرع.");
+      reload();
+    } catch (failure) {
+      setInviteError(getApiErrorMessages(failure).join(" "));
+      if (failure.status === 409) reload();
+    } finally {
+      setSending(null);
+    }
+  }
+
   return (
     <OrgShell
       title="المتبرعون المرشحون"
@@ -34,6 +54,7 @@ export default function BloodRequestCandidatesPage() {
         </Link>
       }
     >
+      <Notice type="error">{inviteError}</Notice>
       {error && errorKind === "not_found" && <RequestNotFoundScreen />}
 
       {error && isClosed && (
@@ -58,7 +79,7 @@ export default function BloodRequestCandidatesPage() {
           <div className="org-notice org-notice-success" role="note" style={{ marginBottom: "14px" }}>
             <i className="ti ti-info-circle" aria-hidden="true" />
             <span>
-              تظهر الحسابات المناسبة للترشيح الأولي حسب توافق الفصائل والأهلية. لا تُرسل دعوات في هذا السبرنت، والفحص النهائي مسؤولية المؤسسة.
+              تظهر الحسابات المناسبة للترشيح الأولي حسب توافق الفصائل والأهلية. الفحص النهائي مسؤولية المؤسسة.
             </span>
           </div>
 
@@ -118,6 +139,7 @@ export default function BloodRequestCandidatesPage() {
                         <th>الفصيلة المعتمدة</th>
                         <th>المدينة / المنطقة</th>
                         <th>التوفر</th>
+                        <th>الدعوة</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -134,6 +156,11 @@ export default function BloodRequestCandidatesPage() {
                               <i className="ti ti-circle-check" aria-hidden="true" />
                               {donor.coordination_status === "available" ? "متاح للتنسيق" : donor.coordination_status}
                             </span>
+                          </td>
+                          <td data-label="الدعوة">
+                            {donor.can_invite ? <button type="button" className="btn btn-outline-primary btn-sm"
+                              disabled={sending !== null} onClick={() => invite(donor)}>{sending === donor.id ? "جاري الإرسال…" : "دعوة للتبرع"}</button>
+                              : <span>أُرسلت الدعوة</span>}
                           </td>
                         </tr>
                       ))}
