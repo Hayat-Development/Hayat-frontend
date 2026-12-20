@@ -4,12 +4,23 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { clearAuth } from "../../utils/org";
 import { logoutUser } from "../../api";
 import { ActionDialog } from "../org/StatusDialog";
+import NotificationBell from "../shared/NotificationBell";
 
 const links = [
   {
     to: "/dashboard",
     icon: "ti-layout-dashboard",
     text: "نظرة عامة",
+  },
+  {
+    to: "/donor/requests",
+    icon: "ti-droplet",
+    text: "طلبات الدم",
+  },
+  {
+    to: "/donor/notifications",
+    icon: "ti-bell",
+    text: "الإشعارات",
   },
   {
     to: "/donor/profile",
@@ -85,7 +96,7 @@ export default function DonorShell({
             <NavLink
               key={link.to}
               to={link.to}
-              end
+              end={link.to !== "/donor/requests"}
               className="org-nav-item"
               onClick={() => setOpen(false)}
             >
@@ -114,7 +125,11 @@ export default function DonorShell({
       <main className="org-main" id="main-content">
         <header className="org-head">
           <h1>{title}</h1>
-          {actions}
+
+          <div className="org-head-actions">
+            {actions}
+            <NotificationBell role="donor" />
+          </div>
         </header>
 
         {children}

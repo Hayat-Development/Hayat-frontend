@@ -168,7 +168,7 @@ export default function BloodRequestCreatePage() {
           </fieldset>
 
           <p className="org-sub">
-            سيُحفظ الطلب ويظهر ضمن طلبات المؤسسة. لا تُرسل إشعارات للمتبرعين في هذه المرحلة.
+            يظهر الطلب للمتبرعين المطابقين، ويصل إشعار لمن فعّل إشعارات التبرع.
           </p>
 
           <div className="org-form-actions">

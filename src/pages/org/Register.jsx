@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { registerUser, getApiErrorMessages, getDonorLocations } from "../../api";
 import { mapFieldErrors } from "../../utils/org";
 import { useCallback, useState } from "react";
@@ -134,6 +134,9 @@ export default function Register() {
                         <div className="row g-0 flex-fill auth-split">
                             <div className="col-12 col-lg-6 d-flex flex-column justify-content-center auth-form-column">
                                 <div className="container-tight">
+                                    <Link to="/" className="btn btn-outline-secondary mb-3">
+                                        <i className="ti ti-arrow-right me-1" aria-hidden="true" /> العودة إلى الصفحة الرئيسية
+                                    </Link>
                                     <div className="auth-steps">
                                         <span className="current">١. بيانات الحساب</span>
                                         <span>—</span>

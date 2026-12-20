@@ -5,6 +5,7 @@ import { apiRequest, getDonorProfile } from "../../api";
 import { clearAuth, classifyError } from "../../utils/org";
 import { ErrorScreen } from "../../components/org/ui";
 import DonorShell from "../../components/donor/DonorShell";
+import DonorRequestsSection from "../../components/donor/DonorRequestsSection";
 import useOrgRequest from "../../hooks/useOrgRequest";
 import "../../styles/donor.css";
 
@@ -344,6 +345,7 @@ export default function DonorDashboardPage() {
         />
       </section>
 
+      <DonorRequestsSection preview />
       <section className="donor-panel">
         <div className="donor-panel-header">
           <h2>التوفر والأهلية الأولية</h2>

@@ -24,6 +24,7 @@ export default function OrgDashboardPage({ profile = false }) {
       listBloodRequests({ sort: "latest", page: 1 }, signal),
     ]);
     return {
+      totalCount: latestRes.meta?.total ?? latestRes.data?.length ?? 0,
       activeCount: activeRes.meta?.total ?? activeRes.data?.length ?? 0,
       latest: (latestRes.data || []).slice(0, 5),
     };
@@ -34,18 +35,14 @@ export default function OrgDashboardPage({ profile = false }) {
   return (
     <OrgShell
       title={title}
-      actions={
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-          {bank?.status && (
-            <StatusChip status={bank.status} label={bank.status === "active" ? "الحساب فعال" : undefined} />
-          )}
-          {!profile && (
-            <Link to="/org/requests/new" className="btn btn-primary">
-              <i className="ti ti-plus" /> إنشاء طلب دم
-            </Link>
-          )}
-        </div>
-      }
+      actions={<>
+        {bank?.status && <StatusChip status={bank.status} label={bank.status === "active" ? "الحساب فعال" : undefined} />}
+        {!profile && (
+          <Link to="/org/requests/new" className="btn btn-primary">
+            <i className="ti ti-plus" aria-hidden="true" /> إنشاء طلب دم
+          </Link>
+        )}
+      </>}
     >
       {!profile && (
         <>
@@ -56,19 +53,20 @@ export default function OrgDashboardPage({ profile = false }) {
               <button type="button" className="btn btn-outline-secondary mt-2" onClick={reload}>إعادة المحاولة</button>
             </div>
           )}
-          <section className="org-card org-pad mb-3" style={{ maxWidth: "340px" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
-              <div>
-                <div className="org-sub" style={{ marginBottom: "4px" }}>طلبات نشطة</div>
-                <strong style={{ fontSize: "1.9rem", lineHeight: 1.2 }}>
-                  {loading ? "…" : overview?.activeCount ?? "—"}
-                </strong>
-                <div className="org-sub" style={{ fontSize: ".8rem", marginTop: "4px" }}>في نطاق مؤسستك</div>
-              </div>
-              <span className="org-chip org-chip-ok" style={{ padding: "10px" }}>
-                <i className="ti ti-droplet" aria-hidden="true" style={{ fontSize: "1.4rem" }} />
-              </span>
+          <section className="org-overview mb-3" aria-label="ملخص نشاط المؤسسة">
+            <div className="org-card org-pad org-metric">
+              <i className="ti ti-droplet" aria-hidden="true" />
+              <div>الطلبات النشطة<strong>{loading ? "…" : overview?.activeCount ?? "—"}</strong></div>
             </div>
+            <div className="org-card org-pad org-metric">
+              <i className="ti ti-list-details" aria-hidden="true" />
+              <div>إجمالي الطلبات<strong>{loading ? "…" : overview?.totalCount ?? "—"}</strong></div>
+            </div>
+            <Link to="/org/donor-history?tab=search" className="org-op">
+              <i className="ti ti-user-search" aria-hidden="true" />
+              <strong>البحث عن متبرع</strong>
+              <span>فتح السجل وتحديث آخر تبرع</span>
+            </Link>
           </section>
 
           <section className="org-card org-pad mb-4">
@@ -84,7 +82,8 @@ export default function OrgDashboardPage({ profile = false }) {
                 <thead>
                   <tr>
                     <th>الفصيلة / الأولوية</th>
-                    <th>الوحدات</th>
+                    <th>الوحدات (المؤكد / المطلوب)</th>
+                    <th>القبولات الجارية</th>
                     <th>الحالة</th>
                     <th>تاريخ النشر</th>
                     <th>الإجراء</th>
@@ -101,7 +100,8 @@ export default function OrgDashboardPage({ profile = false }) {
                           </span>
                         </div>
                       </td>
-                      <td data-label="الوحدات">{row.confirmed_donations ?? 0} / {row.units}</td>
+                      <td data-label="المؤكد من المطلوب">{row.confirmed_donations ?? 0} من {row.units}</td>
+                      <td data-label="القبولات الجارية">{row.accepted_count ?? 0}</td>
                       <td data-label="الحالة">
                         <span className={`org-chip org-chip-${STATUS_CLASS[row.status] || "wait"}`}>
                           {REQUEST_STATUSES[row.status] || row.status}
@@ -120,7 +120,7 @@ export default function OrgDashboardPage({ profile = false }) {
         </>
       )}
 
-      <div className="org-form-two">
+      <div className="org-form-two org-account-cards">
         <section className="org-card org-pad">
           <h2 className="org-h2">بيانات المؤسسة</h2>
           <dl className="org-dl">
@@ -141,26 +141,18 @@ export default function OrgDashboardPage({ profile = false }) {
         </section>
       </div>
 
-      {!profile && (
-        <>
-          <h2 className="org-h2 mt-4">وظائف المؤسسة</h2>
+      {profile && isRepresentative && (
+        <section className="mt-4" aria-labelledby="institution-team">
+          <h2 className="org-h2" id="institution-team">فريق المؤسسة</h2>
           <div className="org-ops">
-            <Link to="/org/requests" className="org-op">
-              <i className="ti ti-droplet" /><strong>إدارة الطلبات</strong><span>متابعة الطلبات وعرض المرشحين</span>
+            <Link to="/org/staff" className="org-op">
+              <i className="ti ti-users" aria-hidden="true" /><strong>إدارة الموظفين</strong><span>عرض الفريق وإضافة موظف</span>
             </Link>
-            <Link to="/org/requests/new" className="org-op">
-              <i className="ti ti-circle-plus" /><strong>إنشاء طلب دم</strong><span>نشر طلب جديد من مؤسستك</span>
+            <Link to="/org/staff/suspended" className="org-op">
+              <i className="ti ti-ban" aria-hidden="true" /><strong>الموظفون الموقوفون</strong><span>عرض الحسابات الموقوفة وإعادة تفعيلها</span>
             </Link>
-            <Link to="/org/donor-history" className="org-op">
-              <i className="ti ti-history" /><strong>سجل آخر تبرع</strong><span>تسجيل التاريخ بعد مراجعة المتبرع</span>
-            </Link>
-            {isRepresentative && (
-              <Link to="/org/staff" className="org-op">
-                <i className="ti ti-users" /><strong>إدارة الموظفين</strong><span>إضافة الفريق وإيقافه وإعادة تفعيله</span>
-              </Link>
-            )}
           </div>
-        </>
+        </section>
       )}
     </OrgShell>
   );

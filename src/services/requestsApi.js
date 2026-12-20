@@ -113,3 +113,38 @@ export function validateCancelReason(reason) {
   }
   return "";
 }
+
+/* =========================================
+   Sprint 5 - Invitations and Responses API
+========================================= */
+
+// Invite a matched donor
+export function inviteDonor(requestId, donorId) {
+  return apiRequest(
+    `${BASE}/${encodeURIComponent(requestId)}/invitations`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        donor_id: donorId,
+      }),
+    }
+  );
+}
+
+// Get donor responses for a blood request
+export function listRequestResponses(
+  requestId,
+  filters = {},
+  signal
+) {
+  const params = buildParams(filters);
+  const query = params.toString();
+
+  const path =
+    `${BASE}/${encodeURIComponent(requestId)}/responses`;
+
+  return apiRequest(
+    query ? `${path}?${query}` : path,
+    { signal }
+  );
+}
