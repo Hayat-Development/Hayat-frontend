@@ -1,3 +1,4 @@
+import { Brand } from "../../components/shared/Workspace";
 
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -95,6 +96,7 @@ export default function ResetPasswordPage() {
             <div className="row g-0 flex-fill auth-split">
 
               <div className="col-12 col-lg-6 d-flex flex-column justify-content-center auth-form-column">
+                <div className="hy-mobile-brand"><Brand /></div>
                 <div className="container-tight">
                   <div className="card card-md auth-card">
                     <div className="card-body">

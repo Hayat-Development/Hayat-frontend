@@ -40,7 +40,7 @@ export default function StaffPage({ administration = false }) {
   </button>;
 
   return (
-    <OrgShell title={title} actions={addButton}>
+    <OrgShell title={title} description={administration ? "ابحث عن حساب لمراجعة بياناته وحالته." : "تابع حسابات فريق المؤسسة وصلاحياته."} actions={addButton}>
       <div className="org-search">
         <i className="ti ti-search" aria-hidden="true" />
         <input type="search" className="form-control" placeholder={searchLabel} aria-label={searchLabel}
@@ -70,7 +70,7 @@ export default function StaffPage({ administration = false }) {
                   <tbody>
                     {data.data.map((member) => (
                       <tr key={member.id}>
-                        <td data-label="الاسم"><strong>{member.name}</strong></td>
+                        <td data-label="الاسم"><span className="hy-person"><span className="hy-avatar" aria-hidden="true">{member.name?.trim()[0]}</span><strong>{member.name}</strong></span></td>
                         <td data-label="بيانات التواصل">
                           <div className="org-cell">
                             <span dir="ltr" className="org-ltr">{member.email}</span>

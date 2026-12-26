@@ -21,7 +21,7 @@ export default function BanksAdminPage() {
   const add = <Link to="/admin/banks/new" className="btn btn-primary"><i className="ti ti-plus" />إضافة بنك دم</Link>;
 
   return (
-    <OrgShell title="إدارة بنوك الدم" actions={add}>
+    <OrgShell title="إدارة بنوك الدم" description="تابع بيانات المؤسسات وممثليها وحالة كل بنك." actions={add}>
       <div className="org-search">
         <i className="ti ti-search" aria-hidden="true" />
         <input type="search" className="form-control" placeholder="بحث في الصفحة الحالية"
@@ -41,7 +41,8 @@ export default function BanksAdminPage() {
                   {visibleBanks.map((bank) => (
                     <tr key={bank.id}>
                       <td data-label="المؤسسة">
-                        <div className="org-cell">
+                        <div className="org-cell hy-institution">
+                          <i className="ti ti-building-hospital hy-soft-icon" aria-hidden="true" />
                           <Link className="org-record-link" to={`/admin/banks/${bank.id}`}>{bank.name}</Link>
                           <div className="org-sub">{bank.region}</div>
                           {(!bank.city || !bank.area) && (

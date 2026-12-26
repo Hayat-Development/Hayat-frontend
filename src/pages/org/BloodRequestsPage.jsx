@@ -1,3 +1,4 @@
+import { UnitsProgress } from "../../components/shared/Workspace";
 import { useCallback, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getApiErrorMessages } from "../../api";
@@ -127,14 +128,14 @@ export default function BloodRequestsPage() {
                       <tr key={row.id}>
                         <td data-label="الفصيلة / الأولوية">
                           <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                            <strong><bdi>{row.blood_type}</bdi></strong>
+                            <bdi className="hy-type" dir="ltr">{row.blood_type}</bdi>
                             <span className={`org-chip org-chip-${PRIORITY_CLASS[row.priority] || "wait"}`}>
                               {REQUEST_PRIORITIES[row.priority] || row.priority}
                             </span>
                           </div>
                         </td>
                         <td data-label="المؤسسة">{row.bank?.name || "—"}</td>
-                        <td data-label="المؤكد من المطلوب">{row.confirmed_donations ?? 0} من {row.units}</td>
+                        <td data-label="المؤكد من المطلوب"><UnitsProgress confirmed={row.confirmed_donations} units={row.units} /></td>
                         <td data-label="القبولات الجارية">{row.accepted_count ?? 0}</td>
                         <td data-label="الحالة">
                           <span className={`org-chip org-chip-${STATUS_CLASS[row.status] || "wait"}`}>

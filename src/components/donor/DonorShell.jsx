@@ -4,7 +4,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { clearAuth } from "../../utils/org";
 import { logoutUser } from "../../api";
 import { ActionDialog } from "../org/StatusDialog";
-import NotificationBell from "../shared/NotificationBell";
+import { Brand, WorkspaceIdentity, WorkspaceHeader } from "../shared/Workspace";
 
 const links = [
   {
@@ -31,6 +31,8 @@ const links = [
 
 export default function DonorShell({
   title,
+  heading,
+  description,
   actions,
   children,
 }) {
@@ -58,15 +60,7 @@ export default function DonorShell({
     <div className="org-app donor-app" dir="rtl">
       <aside className={`org-side${open ? " is-open" : ""}`}>
         <div className="org-side-head">
-          <span className="org-brand">
-            <img
-              src="/assets/img/hayat-logo-symbol.png"
-              alt=""
-              width="26"
-              height="32"
-            />
-            حياة
-          </span>
+          <Brand />
 
           <button
             type="button"
@@ -83,15 +77,11 @@ export default function DonorShell({
           </button>
         </div>
 
-        <nav
-          id="donor-navigation"
+        <WorkspaceIdentity />
+        <nav id="donor-navigation"
           className="org-nav"
           aria-label="التنقل الرئيسي"
         >
-          <div className="donor-nav-label">
-            مساحة المتبرع
-          </div>
-
           {links.map((link) => (
             <NavLink
               key={link.to}
@@ -117,20 +107,12 @@ export default function DonorShell({
             setConfirmingLogout(true);
           }}
         >
-          <i className="ti ti-logout" aria-hidden="true" />
-          خروج
+          <i className="ti ti-logout" aria-hidden="true" /> تسجيل الخروج
         </button>
       </aside>
 
       <main className="org-main" id="main-content">
-        <header className="org-head">
-          <h1>{title}</h1>
-
-          <div className="org-head-actions">
-            {actions}
-            <NotificationBell role="donor" />
-          </div>
-        </header>
+        <WorkspaceHeader title={title} heading={heading} description={description} actions={actions} />
 
         {children}
       </main>
