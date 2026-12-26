@@ -1,3 +1,4 @@
+import { Metric, UnitsProgress } from "../../components/shared/Workspace";
 import { useCallback } from "react";
 import { Link } from "react-router-dom";
 import OrgShell from "../../components/org/OrgShell";
@@ -35,8 +36,12 @@ export default function OrgDashboardPage({ profile = false }) {
   return (
     <OrgShell
       title={title}
-      actions={<>
+      heading={!profile && ("أهلًا " + (name || "بك") + (new Date().getHours() < 12 ? "، صباح الخير" : "، مساء الخير"))}
+      description={!profile && "إليك لمحة سريعة عن نشاط مؤسستك اليوم."}
+      status={<>
         {bank?.status && <StatusChip status={bank.status} label={bank.status === "active" ? "الحساب فعال" : undefined} />}
+      </>}
+      actions={<>
         {!profile && (
           <Link to="/org/requests/new" className="btn btn-primary">
             <i className="ti ti-plus" aria-hidden="true" /> إنشاء طلب دم
@@ -46,33 +51,27 @@ export default function OrgDashboardPage({ profile = false }) {
     >
       {!profile && (
         <>
-          <p className="org-sub mb-3">أهلًا {name || "بك"}، هذه نظرة عامة على نشاط مؤسستك.</p>
           {error && (
             <div className="mb-3">
               <Notice type="error">تعذّر تحميل نشاط المؤسسة. {getApiErrorMessages(error).join(" ")}</Notice>
               <button type="button" className="btn btn-outline-secondary mt-2" onClick={reload}>إعادة المحاولة</button>
             </div>
           )}
-          <section className="org-overview mb-3" aria-label="ملخص نشاط المؤسسة">
-            <div className="org-card org-pad org-metric">
-              <i className="ti ti-droplet" aria-hidden="true" />
-              <div>الطلبات النشطة<strong>{loading ? "…" : overview?.activeCount ?? "—"}</strong></div>
-            </div>
-            <div className="org-card org-pad org-metric">
-              <i className="ti ti-list-details" aria-hidden="true" />
-              <div>إجمالي الطلبات<strong>{loading ? "…" : overview?.totalCount ?? "—"}</strong></div>
-            </div>
-            <Link to="/org/donor-history?tab=search" className="org-op">
-              <i className="ti ti-user-search" aria-hidden="true" />
-              <strong>البحث عن متبرع</strong>
-              <span>فتح السجل وتحديث آخر تبرع</span>
+          <section className="hy-metrics" aria-label="ملخص نشاط المؤسسة">
+            <Metric title="الطلبات النشطة" icon="ti-droplet" rose hint="مفتوحة لاستقبال الاستجابات" value={loading ? "…" : overview?.activeCount ?? "—"} />
+            <Metric title="إجمالي الطلبات" icon="ti-activity" hint="منذ تسجيل المؤسسة" value={loading ? "…" : overview?.totalCount ?? "—"} />
+            <Link to="/org/donor-history?tab=search" className="hy-card hy-quick">
+              <i className="ti ti-search hy-quick-icon" aria-hidden="true" />
+              <h3>البحث عن متبرع</h3>
+              <p>افتح سجل المتبرع وحدّث آخر تبرع بسهولة.</p>
+              <span>البحث عن متبرع <i className="ti ti-arrow-left" aria-hidden="true" /></span>
             </Link>
           </section>
 
-          <section className="org-card org-pad mb-4">
-            <div className="org-form-actions" style={{ marginTop: 0, marginBottom: "12px", justifyContent: "space-between", alignItems: "center" }}>
-              <h2 className="org-h2" style={{ margin: 0 }}>آخر طلبات الدم</h2>
-              <Link to="/org/requests" className="btn btn-outline-secondary btn-sm">كل الطلبات</Link>
+          <section className="org-card hy-recent mb-4">
+            <div className="hy-section-header">
+              <div><h2>آخر طلبات الدم</h2><p>متابعة الطلبات والتحديثات الأخيرة</p></div>
+              <Link to="/org/requests" className="btn btn-outline-secondary btn-sm">كل الطلبات <i className="ti ti-arrow-left" aria-hidden="true" /></Link>
             </div>
             {loading && <TableSkeleton rows={3} />}
             {overview && (!overview.latest.length ? (
@@ -94,13 +93,13 @@ export default function OrgDashboardPage({ profile = false }) {
                     <tr key={row.id}>
                       <td data-label="الفصيلة / الأولوية">
                         <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                          <strong><bdi>{row.blood_type}</bdi></strong>
+                          <bdi className="hy-type" dir="ltr">{row.blood_type}</bdi>
                           <span className={`org-chip org-chip-${PRIORITY_CLASS[row.priority] || "wait"}`}>
                             {REQUEST_PRIORITIES[row.priority] || row.priority}
                           </span>
                         </div>
                       </td>
-                      <td data-label="المؤكد من المطلوب">{row.confirmed_donations ?? 0} من {row.units}</td>
+                      <td data-label="المؤكد من المطلوب"><UnitsProgress confirmed={row.confirmed_donations} units={row.units} /></td>
                       <td data-label="القبولات الجارية">{row.accepted_count ?? 0}</td>
                       <td data-label="الحالة">
                         <span className={`org-chip org-chip-${STATUS_CLASS[row.status] || "wait"}`}>
@@ -122,7 +121,7 @@ export default function OrgDashboardPage({ profile = false }) {
 
       <div className="org-form-two org-account-cards">
         <section className="org-card org-pad">
-          <h2 className="org-h2">بيانات المؤسسة</h2>
+          <h2 className="org-h2"><i className="ti ti-building-hospital hy-soft-icon" aria-hidden="true" /> بيانات المؤسسة</h2>
           <dl className="org-dl">
             <div><dt>اسم المؤسسة</dt><dd>{bank?.name || "—"}</dd></div>
             <div><dt>رقم المؤسسة</dt><dd>{bank?.id ?? "—"}</dd></div>
@@ -131,7 +130,7 @@ export default function OrgDashboardPage({ profile = false }) {
           </dl>
         </section>
         <section className="org-card org-pad">
-          <h2 className="org-h2">بيانات الحساب</h2>
+          <h2 className="org-h2"><i className="ti ti-user hy-soft-icon" aria-hidden="true" /> بيانات الحساب</h2>
           <dl className="org-dl">
             <div><dt>الاسم</dt><dd>{name || "—"}</dd></div>
             <div><dt>البريد الإلكتروني</dt><dd dir="ltr" className="org-ltr">{email || "—"}</dd></div>

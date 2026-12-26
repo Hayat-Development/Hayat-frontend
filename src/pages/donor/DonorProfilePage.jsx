@@ -618,7 +618,7 @@ export default function DonorProfilePage() {
                                 hint={bloodSource}
                             >
                                 <select
-                                    {...fieldProps("blood_type")}
+                                    {...fieldProps("blood_type")} dir="ltr"
                                     disabled={
                                         saving ||
                                         conflict ||

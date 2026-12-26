@@ -6,11 +6,11 @@ import { clearAuth } from "../../utils/org";
 import { logoutUser } from "../../api";
 import { ActionDialog } from "./StatusDialog";
 import { ErrorScreen } from "./ui";
-import NotificationBell from "../shared/NotificationBell";
+import { Brand, WorkspaceIdentity, WorkspaceHeader } from "../shared/Workspace";
 
 function NavGroup({ id, title, icon, links, onNavigate }) {
   const active = links.some((link) => link.active);
-  const [expanded, setExpanded] = useState(active);
+  const [expanded, setExpanded] = useState(true);
 
   return <div>
     <button type="button" className={`org-nav-item${active ? " active" : ""}`}
@@ -29,7 +29,7 @@ function NavGroup({ id, title, icon, links, onNavigate }) {
   </div>;
 }
 
-export default function OrgShell({ title, actions, children }) {
+export default function OrgShell({ title, heading, description, status, actions, children }) {
   const s = useSession() || {};
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
@@ -75,11 +75,12 @@ export default function OrgShell({ title, actions, children }) {
     <div className="org-app">
       <aside className={`org-side${open ? " is-open" : ""}`}>
         <div className="org-side-head">
-          <span className="org-brand"><img src="/assets/img/hayat-logo-symbol.png" alt="" width="26" height="32" />حياة</span>
+          <Brand />
           <button type="button" className="org-burger" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="org-navigation" aria-label={open ? "إغلاق القائمة" : "فتح القائمة"}>
             <i className={`ti ${open ? "ti-x" : "ti-menu-2"}`} />
           </button>
         </div>
+        <WorkspaceIdentity />
         <nav id="org-navigation" className="org-nav" aria-label="التنقل الرئيسي">
           {userRole === ROLES.ADMIN
             ? adminLinks.map((link) => <NavLink key={link.to} to={link.to} className="org-nav-item" onClick={() => setOpen(false)}>
@@ -93,19 +94,13 @@ export default function OrgShell({ title, actions, children }) {
                 <NavGroup id="org-institution-links" title="إدارة المؤسسة" icon="ti-building-hospital" links={institutionLinks} onNavigate={() => setOpen(false)} />
               </>}
         </nav>
-        <button type="button" className="org-nav-item org-logout" onClick={() => setConfirmingLogout(true)}><i className="ti ti-logout" />خروج</button>
+        <button type="button" className="org-nav-item org-logout" onClick={() => setConfirmingLogout(true)}><i className="ti ti-logout" /> تسجيل الخروج</button>
       </aside>
       <main className="org-main" id="main-content">
         {suspended
           ? <ErrorScreen kind="org_suspended" reason={s?.bank?.suspension_reason} />
           : <>
-              <header className="org-head">
-                <h1>{title}</h1>
-                <div className="org-head-actions">
-                  {actions}
-                  {(userRole === ROLES.REP || userRole === ROLES.STAFF) && <NotificationBell role="bank" />}
-                </div>
-              </header>
+              <WorkspaceHeader title={title} actions={actions} heading={heading} description={description} status={status} />
               {children}
             </>}
       </main>

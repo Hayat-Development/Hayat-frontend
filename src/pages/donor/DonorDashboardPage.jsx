@@ -246,17 +246,11 @@ export default function DonorDashboardPage() {
         : "لم تتوفر بيانات فترة الانتظار";
 
   return (
-    <DonorShell title="نظرة عامة">
-      <section className="donor-welcome">
-        <h2>
-          أهلًا بك، {profile?.name || "المتبرع"}
-        </h2>
-
-        <p>
-          تابع حالة حسابك وتوفرّك للتبرع بالدم،
-          وحدّث بياناتك لتسهيل التواصل مع المؤسسات المختصة.
-        </p>
-      </section>
+    <DonorShell
+      title="نظرة عامة"
+      heading={"أهلًا بك، " + (profile?.name || "المتبرع")}
+      description="تابع حالة حسابك وتوفّرك للتبرع بالدم، وحدّث بياناتك لتسهيل التواصل مع المؤسسات المختصة."
+    >
 
       {!bloodType && (
         <div
