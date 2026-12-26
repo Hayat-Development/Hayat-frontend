@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { showFlashMessage } from "../../flashMessage";
 import { fetchSession } from "../../services/orgApi";
 import { SessionContext } from "../../context/SessionContext";
 import { normalizeRole, roleHome } from "../../constants/org";
@@ -9,6 +10,8 @@ import { ErrorScreen, TableSkeleton } from "./ui";
 
 export default function RoleRoute({
   allow,
+  loginTarget,
+  setLoginTarget,
   redirectUnauthorizedRole = false,
 }) {
   const { data: session, error, loading, reload } = useOrgRequest(fetchSession);
@@ -18,6 +21,17 @@ export default function RoleRoute({
     if (kind === "unauthorized" || kind === "pending") clearAuth();
   }, [kind]);
 
+  const { pathname } = useLocation();
+  const entering = loginTarget === pathname;
+  useEffect(() => {
+    if (!entering || loading) return;
+    setLoginTarget(null);
+    if (!error && allow.includes(normalizeRole(session.role))) {
+      showFlashMessage("تم تسجيل الدخول بنجاح.");
+    }
+  }, [entering, loading, error, session, allow, setLoginTarget]);
+
+  if (entering) return null;
   if (loading) return <div className="org-full"><div className="org-state"><TableSkeleton rows={3} /></div></div>;
   if (kind === "unauthorized" || kind === "pending") return <Navigate to="/login" replace />;
   if (error) return <ErrorScreen full kind={kind} reason={error.data?.reason}

@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { loginUser, getApiErrorMessages } from "../../api";
 import { MESSAGES, canonicalCode, roleHome } from "../../constants/org";
 
-function Login() {
+function Login({ onRedirect, pending }) {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -13,10 +13,12 @@ function Login() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
+  const busy = loading || pending;
+
   async function handleSubmit(event) {
   event.preventDefault();
 
-  if (loading) return;
+  if (busy) return;
 
   setError("");
 
@@ -31,7 +33,9 @@ function Login() {
     const result = await loginUser(identifier, password);
 
     const user = result.data.user;
-    navigate(roleHome(user.role), { replace: true });
+    const destination = roleHome(user.role);
+    onRedirect(destination);
+    navigate(destination, { replace: true });
 
   } catch (error) {
     if (
@@ -114,6 +118,7 @@ function Login() {
                             autoComplete="username"
                             required
                             value={identifier}
+                            readOnly={busy}
                             onChange={(event) =>
                               setIdentifier(event.target.value)
                             }
@@ -135,6 +140,7 @@ function Login() {
                               autoComplete="current-password"
                               required
                               value={password}
+                              readOnly={busy}
                               onChange={(event) =>
                                 setPassword(event.target.value)
                               }
@@ -179,13 +185,15 @@ function Login() {
                         <button
                           type="submit"
                           className="btn btn-primary w-100"
-                          disabled={loading}
+                          disabled={busy}
+                          aria-busy={busy}
                         >
-                         {loading ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
-                          <i
-                            className="ti ti-arrow-left"
-                            aria-hidden="true"
-                          ></i>
+                          تسجيل الدخول
+                          {busy ? (
+                            <span className="spinner-border spinner-border-sm" aria-hidden="true" />
+                          ) : (
+                            <i className="ti ti-arrow-left" aria-hidden="true" />
+                          )}
                         </button>
                       </form>
 
