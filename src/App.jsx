@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import {
   BrowserRouter,
@@ -7,6 +7,7 @@ import {
   Route,
   Navigate,
   useLocation,
+  useMatch,
 } from "react-router-dom";
 
 import Login from "./pages/org/Login";
@@ -90,21 +91,35 @@ function PageTitle() {
   return null;
 }
 
+// Keep the same form mounted until the destination has checked the session.
+function LoginScreen({ target, setTarget }) {
+  const { pathname } = useLocation();
+  const atLogin = useMatch("/login");
+  useEffect(() => {
+    if (target && !atLogin && pathname !== target) setTarget(null);
+  }, [target, atLogin, pathname, setTarget]);
+  return atLogin || pathname === target
+    ? <Login onRedirect={setTarget} pending={Boolean(target)} />
+    : null;
+}
+
 function App() {
+  const [loginTarget, setLoginTarget] = useState(null);
   return (
     <BrowserRouter>
       <PageTitle />
       <FlashMessage />
+      <LoginScreen target={loginTarget} setTarget={setLoginTarget} />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/how-it-works" element={<HowItWorksPage />} />
-        <Route path="/login" element={<Login />} />
+        <Route path="/login" element={null} />
         <Route path="/register" element={<Register />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/activate" element={<Navigate to="/login" replace />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route element={<RoleRoute allow={[ROLES.DONOR]} redirectUnauthorizedRole />}>
+        <Route element={<RoleRoute loginTarget={loginTarget} setLoginTarget={setLoginTarget} allow={[ROLES.DONOR]} redirectUnauthorizedRole />}>
           <Route path="/dashboard" element={<DonorDashboardPage />} />
           <Route path="/donor/profile" element={<DonorProfilePage />} />
           <Route path="/donor/requests" element={<DonorRequestsPage />} />
@@ -112,7 +127,7 @@ function App() {
           <Route path="/donor/notifications" element={<NotificationsPage role="donor" />} />
           <Route path="/donor/eligibility" element={<Navigate to="/donor/profile" replace />} />
         </Route>
-        <Route element={<RoleRoute allow={[ROLES.ADMIN]} />}>
+        <Route element={<RoleRoute loginTarget={loginTarget} setLoginTarget={setLoginTarget} allow={[ROLES.ADMIN]} />}>
           <Route path="/admin/banks" element={<BanksAdminPage />} />
           <Route path="/admin/banks/new" element={<BankFormPage />} />
           <Route path="/admin/banks/:bankId" element={<BankDetailsPage />} />
@@ -123,7 +138,7 @@ function App() {
           <Route path="/admin/blood-banks" element={<Navigate to="/admin/banks" replace />} />
           <Route path="/admin/blood-banks/create" element={<Navigate to="/admin/banks/new" replace />} />
         </Route>
-        <Route element={<RoleRoute allow={[ROLES.REP, ROLES.STAFF]} />}>
+        <Route element={<RoleRoute loginTarget={loginTarget} setLoginTarget={setLoginTarget} allow={[ROLES.REP, ROLES.STAFF]} />}>
           <Route path="/org" element={<OrgDashboardPage />} />
           <Route path="/org/profile" element={<OrgDashboardPage profile />} />
           <Route path="/org/requests" element={<BloodRequestsPage />} />
@@ -135,10 +150,10 @@ function App() {
           <Route path="/institution/dashboard" element={<Navigate to="/org" replace />} />
           <Route path="/institution/profile" element={<Navigate to="/org/profile" replace />} />
         </Route>
-        <Route element={<RoleRoute allow={[ROLES.ADMIN, ROLES.REP, ROLES.STAFF]} />}>
+        <Route element={<RoleRoute loginTarget={loginTarget} setLoginTarget={setLoginTarget} allow={[ROLES.ADMIN, ROLES.REP, ROLES.STAFF]} />}>
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
-        <Route element={<RoleRoute allow={[ROLES.REP]} />}>
+        <Route element={<RoleRoute loginTarget={loginTarget} setLoginTarget={setLoginTarget} allow={[ROLES.REP]} />}>
           <Route path="/org/staff" element={<StaffPage key="staff" />} />
           <Route path="/org/staff/suspended" element={<SuspendedPage />} />
           <Route path="/institution/employees" element={<Navigate to="/org/staff" replace />} />
