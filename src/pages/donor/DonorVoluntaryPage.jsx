@@ -159,7 +159,7 @@ export default function DonorVoluntaryPage() {
     try {
       return await replyVoluntaryAppointment(activeVoluntary.id, {
         status: "accepted",
-        expected_version: activeVoluntary.appointment?.version ?? activeVoluntary.version,
+        expected_version: activeVoluntary.version ?? activeVoluntary.appointment?.version,
       });
     } catch (error) {
       if (error?.status === 409) {
@@ -644,7 +644,7 @@ export default function DonorVoluntaryPage() {
               status: "change_requested",
               requested_at: requestedAt,
               expected_version:
-                activeVoluntary.appointment?.version ?? activeVoluntary.version,
+                activeVoluntary.version ?? activeVoluntary.appointment?.version,
             })
           }
           onDone={() => {

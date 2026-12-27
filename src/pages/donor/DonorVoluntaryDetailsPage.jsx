@@ -56,7 +56,7 @@ function DonorVoluntaryDetails({ id }) {
     try {
       return await replyVoluntaryAppointment(id, {
         status: "accepted",
-        expected_version: request.appointment?.version ?? request.version,
+        expected_version: request.version ?? request.appointment?.version,
       });
     } catch (error) {
       if (error?.status === 409) {
@@ -270,7 +270,8 @@ function DonorVoluntaryDetails({ id }) {
                     </>
                   )}
 
-                {request.can_cancel === true && (
+                {(request.can_cancel ??
+                  (request.status === "pending" || request.status === "accepted")) && (
                   <button
                     type="button"
                     className="donor-btn donor-btn-secondary"
@@ -314,7 +315,7 @@ function DonorVoluntaryDetails({ id }) {
             replyVoluntaryAppointment(id, {
               status: "change_requested",
               requested_at: requestedAt,
-              expected_version: request.appointment?.version ?? request.version,
+              expected_version: request.version ?? request.appointment?.version,
             })
           }
           onDone={() => {
