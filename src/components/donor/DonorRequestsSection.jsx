@@ -6,6 +6,7 @@ import {
   listDonorRequests,
   getApiErrorMessages,
 } from "../../api";
+import { getActiveDonorVoluntaryRequest } from "../../services/voluntaryApi";
 
 import useOrgRequest from "../../hooks/useOrgRequest";
 import useDebounce from "../../hooks/useDebounce";
@@ -74,8 +75,11 @@ export default function DonorRequestsSection({ preview = false }) {
   const commitment = useOrgRequest(
     getDonorActiveCommitment
   );
+  const voluntary = useOrgRequest(
+    getActiveDonorVoluntaryRequest
+  );
 
-  if (commitment.loading) {
+  if (commitment.loading || voluntary.loading) {
     return (
       <section className="donor-panel">
         <div className="donor-panel-header">
@@ -102,7 +106,9 @@ export default function DonorRequestsSection({ preview = false }) {
     );
   }
 
-  if (commitment.error) {
+  const loadError = commitment.error || voluntary.error;
+
+  if (loadError) {
     return (
       <section className="donor-panel">
         <div className="donor-panel-header">
@@ -121,7 +127,7 @@ export default function DonorRequestsSection({ preview = false }) {
                 تعذر التحقق من التنسيق الجاري
               </strong>
 
-              {getApiErrorMessages(commitment.error).map(
+              {getApiErrorMessages(loadError).map(
                 (message, index) => (
                   <p key={index}>{message}</p>
                 )
@@ -132,7 +138,10 @@ export default function DonorRequestsSection({ preview = false }) {
           <button
             type="button"
             className="donor-btn donor-btn-secondary"
-            onClick={commitment.reload}
+            onClick={() => {
+              commitment.reload();
+              voluntary.reload();
+            }}
           >
             <i className="ti ti-refresh" />
             إعادة المحاولة
@@ -143,11 +152,20 @@ export default function DonorRequestsSection({ preview = false }) {
   }
 
   const activeCommitment = commitment.data?.data;
+  const activeVoluntary = voluntary.data?.data;
 
   if (activeCommitment) {
     return (
       <DonorActiveCommitment
         commitment={activeCommitment}
+      />
+    );
+  }
+
+  if (activeVoluntary) {
+    return (
+      <DonorActiveCommitment
+        voluntary={activeVoluntary}
       />
     );
   }

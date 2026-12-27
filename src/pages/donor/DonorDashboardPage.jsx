@@ -250,6 +250,12 @@ export default function DonorDashboardPage() {
       title="نظرة عامة"
       heading={"أهلًا بك، " + (profile?.name || "المتبرع")}
       description="تابع حالة حسابك وتوفّرك للتبرع بالدم، وحدّث بياناتك لتسهيل التواصل مع المؤسسات المختصة."
+      actions={
+        <Link to="/donor/voluntary-requests" className="donor-btn donor-btn-primary">
+          <i className="ti ti-heart-plus" aria-hidden="true" />
+          تبرع طوعي / فحص الفصيلة
+        </Link>
+      }
     >
 
       {!bloodType && (
@@ -267,9 +273,14 @@ export default function DonorDashboardPage() {
               فحص فصيلة الدم وتحديدها.
             </p>
 
-            <Link to="/donor/profile">
-              مراجعة الملف الشخصي
-            </Link>
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+              <Link to="/donor/voluntary-requests?kind=blood_type_check">
+                طلب فحص فصيلة الدم
+              </Link>
+              <Link to="/donor/profile">
+                مراجعة الملف الشخصي
+              </Link>
+            </div>
           </div>
         </div>
       )}

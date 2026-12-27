@@ -10,7 +10,15 @@ import {
 
 import DonorShell from "../../components/donor/DonorShell";
 import { ActionDialog } from "../../components/org/StatusDialog";
+import {
+  AppointmentChangeModal,
+  AppointmentStatusChip,
+} from "../../components/shared/AppointmentModals";
 import useOrgRequest from "../../hooks/useOrgRequest";
+import {
+  formatAppointmentDate,
+  replyCampaignAppointment,
+} from "../../services/appointmentApi";
 
 import { REQUEST_PRIORITIES, REQUEST_STATUSES } from "../../constants/org";
 import "../../styles/donor.css";
@@ -78,6 +86,8 @@ export default function DonorRequestDetailsPage() {
 function DonorRequestDetails({ id }) {
   const [action, setAction] = useState(null);
   const [actionError, setActionError] = useState(null);
+  const [confirmAppt, setConfirmAppt] = useState(false);
+  const [showChangeAppt, setShowChangeAppt] = useState(false);
 
   const loadRequest = useCallback(
     (signal) => getDonorRequestDetails(id, signal),
@@ -116,6 +126,31 @@ function DonorRequestDetails({ id }) {
     setActionError(null);
     details.reload();
     commitment.reload();
+  }
+
+  const myAppointment = request?.my_response?.appointment;
+  const canReplyAppointment =
+    request?.my_response?.status === "accepted" &&
+    request?.my_response?.is_active &&
+    (request?.my_response?.can_reply_appointment === true ||
+      myAppointment?.status === "proposed");
+
+  async function acceptCampaignAppointment() {
+    setActionError(null);
+    try {
+      return await replyCampaignAppointment(id, {
+        status: "accepted",
+        expected_version: myAppointment?.version ?? 0,
+      });
+    } catch (error) {
+      if (error.status === 409 || error.status === 403) {
+        setConfirmAppt(false);
+        setActionError(error);
+        details.reload();
+        commitment.reload();
+      }
+      throw error;
+    }
   }
 
   return (
@@ -446,7 +481,58 @@ function DonorRequestDetails({ id }) {
                 )}
               </div>
 
-              <div className="donor-form-actions">
+              {request.my_response?.status === "accepted" &&
+                request.my_response?.is_active &&
+                myAppointment &&
+                myAppointment.status !== "none" && (
+                  <div
+                    className="org-card org-pad"
+                    style={{ background: "#f8fafc", padding: 14, marginTop: 16 }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+                      <span className="donor-stat-label" style={{ margin: 0 }}>حالة الموعد:</span>
+                      <AppointmentStatusChip status={myAppointment.status} />
+                    </div>
+                    {myAppointment.scheduled_at && (
+                      <p style={{ margin: "4px 0", fontWeight: 600 }}>
+                        الموعد المقترح:{" "}
+                        <bdi>{formatAppointmentDate(myAppointment.scheduled_at)}</bdi>
+                      </p>
+                    )}
+                    {myAppointment.requested_at && (
+                      <p style={{ margin: "4px 0", color: "var(--hayat-red, #b91c1c)" }}>
+                        الوقت الذي طلبته:{" "}
+                        <bdi>{formatAppointmentDate(myAppointment.requested_at)}</bdi>
+                      </p>
+                    )}
+                  </div>
+                )}
+
+              <div className="donor-form-actions" style={{ flexWrap: "wrap" }}>
+                {canReplyAppointment && (
+                  <>
+                    <button
+                      type="button"
+                      className="donor-btn donor-btn-primary"
+                      disabled={Boolean(action)}
+                      onClick={() => setConfirmAppt(true)}
+                    >
+                      <i className="ti ti-calendar-check" />
+                      أوافق على الموعد
+                    </button>
+
+                    <button
+                      type="button"
+                      className="donor-btn donor-btn-secondary"
+                      disabled={Boolean(action)}
+                      onClick={() => setShowChangeAppt(true)}
+                    >
+                      <i className="ti ti-calendar-time" />
+                      طلب وقت آخر
+                    </button>
+                  </>
+                )}
+
                 {request.can_accept === true && (
                   <button
                     type="button"
@@ -485,7 +571,8 @@ function DonorRequestDetails({ id }) {
 
                 {!request.can_accept &&
                   !request.can_decline &&
-                  !request.can_withdraw && (
+                  !request.can_withdraw &&
+                  !canReplyAppointment && (
                     <p className="donor-field-hint">
                       لا توجد إجراءات متاحة لهذا الطلب حاليًا.
                     </p>
@@ -514,6 +601,40 @@ function DonorRequestDetails({ id }) {
           save={saveResponse}
           onDone={handleSuccess}
           onCancel={() => setAction(null)}
+        />
+      )}
+
+      {confirmAppt && myAppointment && (
+        <ActionDialog
+          title="الموافقة على الموعد؟"
+          text="سيُرسل قبولك للمؤسسة لتأكيد وقت الحضور فقط، ولا يُسجّل تبرعًا أو يمنح نقاطًا."
+          confirmText="أوافق"
+          success="تم تأكيد الموعد بنجاح."
+          danger={false}
+          save={acceptCampaignAppointment}
+          onDone={() => {
+            setConfirmAppt(false);
+            handleSuccess();
+          }}
+          onCancel={() => setConfirmAppt(false)}
+        />
+      )}
+
+      {showChangeAppt && myAppointment && (
+        <AppointmentChangeModal
+          appointment={myAppointment}
+          onSubmit={(requestedAt) =>
+            replyCampaignAppointment(id, {
+              status: "change_requested",
+              requested_at: requestedAt,
+              expected_version: myAppointment?.version ?? 0,
+            })
+          }
+          onDone={() => {
+            setShowChangeAppt(false);
+            handleSuccess();
+          }}
+          onCancel={() => setShowChangeAppt(false)}
         />
       )}
     </DonorShell>
