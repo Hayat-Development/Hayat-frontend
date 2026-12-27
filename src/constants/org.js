@@ -79,6 +79,11 @@ export const VOLUNTARY_KINDS = {
   blood_type_check: "فحص فصيلة الدم",
 };
 
+export function voluntaryKindLabel(request) {
+  if (request.wants_to_donate) return "فحص الفصيلة والتبرع";
+  return VOLUNTARY_KINDS[request.kind] || request.kind;
+}
+
 export const VOLUNTARY_STATUSES = {
   pending: "بانتظار الرد",
   accepted: "مقبول",

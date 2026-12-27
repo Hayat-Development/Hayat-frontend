@@ -12,7 +12,7 @@ import {
   AppointmentChangeModal,
   AppointmentStatusChip,
 } from "../../components/shared/AppointmentModals";
-import { VOLUNTARY_KINDS, VOLUNTARY_STATUSES } from "../../constants/org";
+import { voluntaryKindLabel, VOLUNTARY_STATUSES } from "../../constants/org";
 import { showFlashMessage } from "../../flashMessage";
 import useOrgRequest from "../../hooks/useOrgRequest";
 import {
@@ -88,8 +88,10 @@ export default function DonorVoluntaryPage() {
 
   const waitingBlocked = profile?.waiting?.is_blocked === true;
   const unknownBloodType = !profile?.blood_type;
-  const effectiveKind =
-    (waitingBlocked || unknownBloodType) && kind === "donation" ? "blood_type_check" : kind;
+  const effectiveKind = (waitingBlocked && kind === "check_and_donate")
+    || ((waitingBlocked || unknownBloodType) && kind === "donation")
+    ? "blood_type_check"
+    : kind;
 
   function reloadAll() {
     activeVolReq.reload();
@@ -122,7 +124,8 @@ export default function DonorVoluntaryPage() {
     try {
       const payload = {
         bank_id: selectedBank.id,
-        kind: effectiveKind,
+        kind: effectiveKind === "check_and_donate" ? "blood_type_check" : effectiveKind,
+        ...(effectiveKind === "check_and_donate" && { wants_to_donate: true }),
         ...(notes.trim() ? { notes: notes.trim() } : {}),
       };
       const result = await createDonorVoluntaryRequest(payload);
@@ -252,7 +255,7 @@ export default function DonorVoluntaryPage() {
         <section className="donor-panel">
           <div className="donor-panel-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <h2>
-              {VOLUNTARY_KINDS[activeVoluntary.kind] || activeVoluntary.kind} —{" "}
+              {voluntaryKindLabel(activeVoluntary)} —{" "}
               {activeVoluntary.bank?.name || "المؤسسة"}
             </h2>
             <span className={`org-chip org-chip-${statusColor(activeVoluntary.status)}`}>
@@ -440,6 +443,7 @@ export default function DonorVoluntaryPage() {
                         تبرع طوعي{waitingBlocked ? " (غير متاح أثناء فترة الانتظار)" : ""}
                       </option>
                       <option value="blood_type_check">فحص فصيلة الدم</option>
+                      <option value="check_and_donate" disabled={waitingBlocked}>فحص الفصيلة والتبرع</option>
                     </select>
                     {fieldErrors.kind && (
                       <span className="donor-field-error" role="alert">
@@ -532,7 +536,7 @@ export default function DonorVoluntaryPage() {
                         <strong>{item.bank?.name || "—"}</strong>
                       </td>
                       <td data-label="النوع">
-                        {VOLUNTARY_KINDS[item.kind] || item.kind}
+                        {voluntaryKindLabel(item)}
                       </td>
                       <td data-label="الحالة">
                         <span className={`org-chip org-chip-${statusColor(item.status)}`}>

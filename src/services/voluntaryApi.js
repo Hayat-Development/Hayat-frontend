@@ -131,11 +131,6 @@ export function validateBloodTypeResultForm(draft, { currentBloodType = "" } = {
     errors.blood_type = "اختر فصيلة دم صالحة من القائمة.";
   }
 
-  const ref = String(draft.reference ?? "").trim();
-  if (ref.length < 3 || ref.length > 80) {
-    errors.reference = "مرجع نتيجة الفحص مطلوب ويجب أن يكون بين 3 و 80 حرفًا.";
-  }
-
   const needsReason = Boolean(currentBloodType) && draft.blood_type !== currentBloodType;
   const reason = String(draft.reason ?? "").trim();
   if (needsReason && (reason.length < 5 || reason.length > 400)) {

@@ -10,7 +10,7 @@ import {
   TableSkeleton,
   TextInput,
 } from "../../components/org/ui";
-import { VOLUNTARY_KINDS, VOLUNTARY_STATUSES } from "../../constants/org";
+import { voluntaryKindLabel, VOLUNTARY_STATUSES } from "../../constants/org";
 import useDebounce from "../../hooks/useDebounce";
 import useOrgRequest from "../../hooks/useOrgRequest";
 import { listBankVoluntaryRequests } from "../../services/voluntaryApi";
@@ -208,7 +208,7 @@ export default function VoluntaryRequestsPage() {
                         <bdi>{item.donor?.blood_type || "غير معروفة"}</bdi>
                       </td>
                       <td data-label="نوع الطلب">
-                        {VOLUNTARY_KINDS[item.kind] || item.kind}
+                        {voluntaryKindLabel(item)}
                       </td>
                       <td data-label="الحالة">
                         <span className={`org-chip org-chip-${statusColor(item.status)}`}>
