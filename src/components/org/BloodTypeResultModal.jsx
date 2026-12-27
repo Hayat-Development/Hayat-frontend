@@ -13,7 +13,7 @@ export default function BloodTypeResultModal({
   onCancel,
 }) {
   const [bloodType, setBloodType] = useState(currentBloodType || "");
-  const [reference, setReference] = useState("");
+  const submissionKey = useRef(null);
   const [reason, setReason] = useState("");
   const [examConfirmed, setExamConfirmed] = useState(false);
   const [errors, setErrors] = useState({});
@@ -35,7 +35,6 @@ export default function BloodTypeResultModal({
     const validation = validateBloodTypeResultForm(
       {
         blood_type: bloodType,
-        reference,
         reason,
         exam_confirmed: examConfirmed,
       },
@@ -53,20 +52,19 @@ export default function BloodTypeResultModal({
     setError("");
 
     try {
+      submissionKey.current ??= crypto.randomUUID();
       const result = await onSubmit({
         blood_type: bloodType,
-        reference: reference.trim(),
+        submission_key: submissionKey.current,
         exam_confirmed: true,
         reason: reason.trim() || null,
       });
-      showFlashMessage(result?.message || "تم تسجيل نتيجة فصيلة الدم واعتمادها بنجاح.");
+      const labReference = result?.data?.reference;
+      showFlashMessage(labReference
+        ? `تم اعتماد الفصيلة. مرجع الفحص: ${labReference}`
+        : "تم اعتماد فصيلة الدم.");
       onDone?.(result?.data);
     } catch (requestError) {
-      if (requestError?.data?.code === "REFERENCE_CONFLICT") {
-        setErrors({ reference: getApiErrorMessages(requestError).join(" ") });
-        return;
-      }
-
       const mapped = mapFieldErrors(requestError);
       if (Object.keys(mapped).length) {
         setErrors(mapped);
@@ -149,28 +147,7 @@ export default function BloodTypeResultModal({
           )}
         </div>
 
-        <div className="mb-3">
-          <label htmlFor="bt-result-ref" className="form-label">
-            مرجع نتيجة الفحص <span aria-hidden="true">*</span>
-          </label>
-          <input
-            id="bt-result-ref"
-            type="text"
-            dir="ltr"
-            maxLength={80}
-            placeholder="LAB-001"
-            className={`form-control${errors.reference ? " is-invalid" : ""}`}
-            value={reference}
-            disabled={busy}
-            onChange={(event) => {
-              setReference(event.target.value);
-              setErrors((prev) => ({ ...prev, reference: undefined }));
-            }}
-          />
-          {errors.reference && (
-            <div className="invalid-feedback d-block" role="alert">{errors.reference}</div>
-          )}
-        </div>
+        <p className="org-sub">يظهر مرجع الفحص بعد حفظ النتيجة.</p>
 
         <div className="mb-3">
           <label htmlFor="bt-result-reason" className="form-label">

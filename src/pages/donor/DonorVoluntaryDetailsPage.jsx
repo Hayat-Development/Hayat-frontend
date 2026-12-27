@@ -7,7 +7,7 @@ import {
   AppointmentChangeModal,
   AppointmentStatusChip,
 } from "../../components/shared/AppointmentModals";
-import { VOLUNTARY_KINDS, VOLUNTARY_STATUSES } from "../../constants/org";
+import { voluntaryKindLabel, VOLUNTARY_STATUSES } from "../../constants/org";
 import useOrgRequest from "../../hooks/useOrgRequest";
 import {
   formatAppointmentDate,
@@ -144,7 +144,7 @@ function DonorVoluntaryDetails({ id }) {
               className="donor-panel-header"
               style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}
             >
-              <h2>{VOLUNTARY_KINDS[request.kind] || request.kind}</h2>
+              <h2>{voluntaryKindLabel(request)}</h2>
               <span className={`org-chip org-chip-${statusColor(request.status)}`}>
                 {VOLUNTARY_STATUSES[request.status] || request.status}
               </span>

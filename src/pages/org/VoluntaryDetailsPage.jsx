@@ -11,7 +11,7 @@ import {
 import {
   normalizeRole,
   ROLES,
-  VOLUNTARY_KINDS,
+  voluntaryKindLabel,
   VOLUNTARY_STATUSES,
 } from "../../constants/org";
 import { useSession } from "../../context/SessionContext";
@@ -207,7 +207,7 @@ function VoluntaryDetails({ id }) {
             }}
           >
             <h2 className="org-h2" style={{ margin: 0 }}>
-              {VOLUNTARY_KINDS[request.kind] || request.kind}
+              {voluntaryKindLabel(request)}
             </h2>
             <span className={`org-chip org-chip-${statusColor(request.status)}`}>
               {VOLUNTARY_STATUSES[request.status] || request.status}
@@ -247,7 +247,7 @@ function VoluntaryDetails({ id }) {
           {request.status === "pending" && (
             <>
               <p className="org-sub">لم تحدد المؤسسة موعدًا بعد.</p>
-              {isBloodCheck && (
+              {isBloodCheck && !request.wants_to_donate && (
                 <p className="org-sub">هذا طلب فحص فصيلة، ولا يُحتسب تبرعًا.</p>
               )}
               <div className="org-form-actions">
@@ -285,7 +285,7 @@ function VoluntaryDetails({ id }) {
                     الوقت الذي طلبه المتبرع: <bdi>{formatAppointmentDate(appt.requested_at)}</bdi>
                   </p>
                 )}
-                {isBloodCheck && (
+                {isBloodCheck && !request.wants_to_donate && (
                   <p className="org-sub" style={{ margin: "6px 0 0" }}>
                     هذا طلب فحص فصيلة، ولا يُحتسب تبرعًا.
                   </p>
@@ -327,8 +327,11 @@ function VoluntaryDetails({ id }) {
               <i className="ti ti-circle-check" aria-hidden="true" />
               <div>
                 <strong>تم الفحص وتسجيل الفصيلة</strong>
+                {request.lab_reference && <p>مرجع الفحص <bdi>{request.lab_reference}</bdi></p>}
                 <p style={{ margin: "4px 0 0" }}>
-                  تم إجراء الفحص وتسجيل الفصيلة؛ لا يُحتسب هذا الطلب تبرعًا ولا يمنح نقاطًا.
+                  {request.wants_to_donate
+                    ? "تم اعتماد الفصيلة. رغبة المتبرع بالتبرع محفوظة، وسجل التبرع يتطلب توثيق التبرع الفعلي."
+                    : "تم إجراء الفحص وتسجيل الفصيلة. لا يُحتسب هذا الطلب تبرعًا ولا يمنح نقاطًا."}
                 </p>
               </div>
             </div>

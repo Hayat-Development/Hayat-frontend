@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { VOLUNTARY_KINDS, VOLUNTARY_STATUSES } from "../../constants/org";
+import { voluntaryKindLabel, VOLUNTARY_STATUSES } from "../../constants/org";
 import { formatAppointmentDate } from "../../services/appointmentApi";
 import { AppointmentStatusChip } from "../shared/AppointmentModals";
 
@@ -24,7 +24,7 @@ export default function DonorActiveCommitment({
           <div className="donor-alert donor-alert-info" role="status">
             <i className="ti ti-calendar-event" aria-hidden="true" />
             <div>
-              <strong>لديك {VOLUNTARY_KINDS[voluntary.kind] || "طلب طوعي"} جارٍ</strong>
+              <strong>لديك {voluntaryKindLabel(voluntary) || "طلب طوعي"} جارٍ</strong>
               <p>
                 {voluntary.status === "pending"
                   ? "وصل طلبك للمؤسسة وبانتظار قبولها وإرسال موعد."
@@ -41,7 +41,7 @@ export default function DonorActiveCommitment({
 
             <div>
               <div className="donor-stat-label">نوع الطلب</div>
-              <strong>{VOLUNTARY_KINDS[voluntary.kind] || voluntary.kind || "—"}</strong>
+              <strong>{voluntaryKindLabel(voluntary) || "—"}</strong>
             </div>
 
             <div>
