@@ -1,12 +1,14 @@
 import { useCallback, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { apiRequest, getApiErrorMessages, getDonorLocations } from "../../api";
+import BloodTypeResultModal from "../../components/org/BloodTypeResultModal";
 import OrgShell from "../../components/org/OrgShell";
 import { Field, Notice, Pagination, TextInput } from "../../components/org/ui";
 import { BLOOD_TYPES, normalizeRole, ROLES } from "../../constants/org";
 import { useSession } from "../../context/SessionContext";
 import { showFlashMessage } from "../../flashMessage";
 import useOrgRequest from "../../hooks/useOrgRequest";
+import { submitIndependentBloodTypeResult } from "../../services/voluntaryApi";
 import { getTodayInGaza, mapFieldErrors } from "../../utils/org";
 
 const HISTORY_LABELS = {
@@ -40,6 +42,7 @@ function DonorHistory({ tab, setTab }) {
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showBloodResultModal, setShowBloodResultModal] = useState(false);
 
   const todayGaza = getTodayInGaza();
   const session = useSession();
@@ -316,10 +319,63 @@ function DonorHistory({ tab, setTab }) {
             </Field>
           )}
 
-          <button className="btn btn-primary" disabled={busy}>
-            {busy ? "جاري الحفظ…" : "حفظ السجل"}
-          </button>
+          <div className="org-form-actions" style={{ justifyContent: "flex-start" }}>
+            <button className="btn btn-primary" disabled={busy}>
+              {busy ? "جاري الحفظ…" : "حفظ السجل"}
+            </button>
+            {tab === "search" && canVerifyBloodType && (
+              <button
+                type="button"
+                className="btn btn-outline-primary"
+                disabled={busy}
+                onClick={() => {
+                  setMessage("");
+                  setShowBloodResultModal(true);
+                }}
+              >
+                <i className="ti ti-flask" aria-hidden="true" /> تسجيل نتيجة فحص فصيلة (مستقل)
+              </button>
+            )}
+          </div>
         </form>
+      )}
+
+      {showBloodResultModal && donor && canVerifyBloodType && (
+        <BloodTypeResultModal
+          donorName={donor.name}
+          currentBloodType={donor.blood_type}
+          onSubmit={(payload) =>
+            submitIndependentBloodTypeResult(donor.id, {
+              ...payload,
+              expected_version: donor.profile_version ?? 1,
+            })
+          }
+          onDone={(updated, conflictErr) => {
+            setShowBloodResultModal(false);
+            if (conflictErr) {
+              setMessage(getApiErrorMessages(conflictErr).join(" "));
+              return;
+            }
+            if (updated) {
+              const nextDonor = {
+                ...donor,
+                blood_type: updated.blood_type ?? donor.blood_type,
+                blood_type_verified: true,
+                profile_version: updated.profile_version ?? donor.profile_version,
+              };
+              selectDonor(nextDonor);
+              setResults((current) =>
+                current && {
+                  ...current,
+                  data: current.data.map((row) =>
+                    row.id === donor.id ? { ...row, ...nextDonor } : row
+                  ),
+                }
+              );
+            }
+          }}
+          onCancel={() => setShowBloodResultModal(false)}
+        />
       )}
     </OrgShell>
   );
