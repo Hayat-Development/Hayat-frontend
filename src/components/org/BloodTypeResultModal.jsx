@@ -62,6 +62,11 @@ export default function BloodTypeResultModal({
       showFlashMessage(result?.message || "تم تسجيل نتيجة فصيلة الدم واعتمادها بنجاح.");
       onDone?.(result?.data);
     } catch (requestError) {
+      if (requestError?.data?.code === "REFERENCE_CONFLICT") {
+        setErrors({ reference: getApiErrorMessages(requestError).join(" ") });
+        return;
+      }
+
       const mapped = mapFieldErrors(requestError);
       if (Object.keys(mapped).length) {
         setErrors(mapped);

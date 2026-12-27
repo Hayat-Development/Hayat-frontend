@@ -376,7 +376,7 @@ export default function RequestResponsesSection({
                     onSubmit={(scheduledAt) =>
                         proposeCampaignAppointment(requestId, selectedResponse.id, {
                             scheduled_at: scheduledAt,
-                            expected_version: selectedResponse.appointment?.version ?? 0,
+                            expected_version: selectedResponse.appointment?.appointment_version ?? 0,
                         })
                     }
                     onDone={(updated, conflictErr) => {

@@ -16,7 +16,7 @@ export function proposeVoluntaryAppointment(id, { scheduled_at, expected_version
 
 export function replyVoluntaryAppointment(id, payload) {
   return apiRequest(`/donor/voluntary-requests/${encodeURIComponent(id)}/appointment/reply`, {
-    method: "POST",
+    method: "PUT",
     body: JSON.stringify(payload),
   });
 }
@@ -36,7 +36,7 @@ export function proposeCampaignAppointment(requestId, responseId, { scheduled_at
 
 export function replyCampaignAppointment(requestId, payload) {
   return apiRequest(`/donor/requests/${encodeURIComponent(requestId)}/appointment/reply`, {
-    method: "POST",
+    method: "PUT",
     body: JSON.stringify(payload),
   });
 }

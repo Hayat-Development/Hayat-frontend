@@ -277,7 +277,7 @@ function VoluntaryDetails({ id }) {
                 </div>
                 {appt?.scheduled_at && (
                   <p style={{ margin: "4px 0", fontWeight: 600 }}>
-                    الموعد المقترح: <bdi>{formatAppointmentDate(appt.scheduled_at)}</bdi>
+                    {appt.status === "change_requested" && !appt.requested_at ? "الوقت الذي طلبه المتبرع" : "الموعد"}: <bdi>{formatAppointmentDate(appt.scheduled_at)}</bdi>
                   </p>
                 )}
                 {appt?.requested_at && (
@@ -293,17 +293,7 @@ function VoluntaryDetails({ id }) {
               </div>
 
               <div className="org-form-actions" style={{ flexWrap: "wrap" }}>
-                {appt?.status === "proposed" && (
-                  <button
-                    type="button"
-                    className="btn btn-outline-secondary"
-                    onClick={() => setShowProposeModal(true)}
-                  >
-                    <i className="ti ti-calendar-event" aria-hidden="true" /> تعديل الموعد
-                  </button>
-                )}
-
-                {appt?.status === "change_requested" && (
+                {request.can_schedule && (
                   <button
                     type="button"
                     className="btn btn-primary"
@@ -344,12 +334,12 @@ function VoluntaryDetails({ id }) {
             </div>
           )}
 
-          {request.status === "declined" && request.decline_reason && (
+          {request.status === "declined" && request.decision_reason && (
             <div className="org-notice org-notice-error" role="status">
               <i className="ti ti-info-circle" aria-hidden="true" />
               <div>
                 <strong>سبب الاعتذار</strong>
-                <p style={{ margin: "4px 0 0" }}>{request.decline_reason}</p>
+                <p style={{ margin: "4px 0 0" }}>{request.decision_reason}</p>
               </div>
             </div>
           )}

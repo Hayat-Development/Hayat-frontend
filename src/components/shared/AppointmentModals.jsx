@@ -117,7 +117,7 @@ export function AppointmentProposeModal({
             </div>
             {appointment.scheduled_at && (
               <div className="org-sub" style={{ margin: "4px 0" }}>
-                الموعد المقترح سابقًا: <bdi>{formatAppointmentDate(appointment.scheduled_at)}</bdi>
+                {appointment.status === "change_requested" && !appointment.requested_at ? "الوقت الذي طلبه المتبرع" : "الموعد"}: <bdi>{formatAppointmentDate(appointment.scheduled_at)}</bdi>
               </div>
             )}
             {appointment.requested_at && (

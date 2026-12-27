@@ -56,7 +56,7 @@ function DonorVoluntaryDetails({ id }) {
     try {
       return await replyVoluntaryAppointment(id, {
         status: "accepted",
-        expected_version: request.version ?? request.appointment?.version,
+        expected_version: request.version,
       });
     } catch (error) {
       if (error?.status === 409) {
@@ -184,12 +184,12 @@ function DonorVoluntaryDetails({ id }) {
                 </div>
               )}
 
-              {request.status === "declined" && request.decline_reason && (
+              {request.status === "declined" && request.decision_reason && (
                 <div className="donor-alert donor-alert-warning" style={{ marginTop: 16 }} role="status">
                   <i className="ti ti-info-circle" aria-hidden="true" />
                   <div>
                     <strong>سبب اعتذار المؤسسة</strong>
-                    <p>{request.decline_reason}</p>
+                    <p>{request.decision_reason}</p>
                   </div>
                 </div>
               )}
@@ -225,7 +225,7 @@ function DonorVoluntaryDetails({ id }) {
                   </div>
                   {request.appointment.scheduled_at && (
                     <p style={{ margin: "4px 0", fontWeight: 600 }}>
-                      الموعد المقترح:{" "}
+                      {request.appointment.status === "change_requested" && !request.appointment.requested_at ? "الوقت الذي طلبته" : "الموعد"}:{" "}
                       <bdi>{formatAppointmentDate(request.appointment.scheduled_at)}</bdi>
                     </p>
                   )}
@@ -248,8 +248,7 @@ function DonorVoluntaryDetails({ id }) {
               )}
 
               <div className="donor-form-actions" style={{ flexWrap: "wrap" }}>
-                {request.appointment?.status === "proposed" &&
-                  request.status === "accepted" && (
+                {request.can_reply_appointment && (
                     <>
                       <button
                         type="button"
@@ -315,7 +314,7 @@ function DonorVoluntaryDetails({ id }) {
             replyVoluntaryAppointment(id, {
               status: "change_requested",
               requested_at: requestedAt,
-              expected_version: request.version ?? request.appointment?.version,
+              expected_version: request.version,
             })
           }
           onDone={() => {

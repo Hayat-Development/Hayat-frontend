@@ -347,7 +347,7 @@ function DonorHistory({ tab, setTab }) {
           onSubmit={(payload) =>
             submitIndependentBloodTypeResult(donor.id, {
               ...payload,
-              expected_version: donor.profile_version ?? 1,
+              profile_version: donor.profile_version,
             })
           }
           onDone={(updated, conflictErr) => {

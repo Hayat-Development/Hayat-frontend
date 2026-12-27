@@ -132,15 +132,14 @@ function DonorRequestDetails({ id }) {
   const canReplyAppointment =
     request?.my_response?.status === "accepted" &&
     request?.my_response?.is_active &&
-    (request?.my_response?.can_reply_appointment === true ||
-      myAppointment?.status === "proposed");
+    request.my_response.can_reply_appointment === true;
 
   async function acceptCampaignAppointment() {
     setActionError(null);
     try {
       return await replyCampaignAppointment(id, {
         status: "accepted",
-        expected_version: myAppointment?.version ?? 0,
+        expected_version: myAppointment.appointment_version,
       });
     } catch (error) {
       if (error.status === 409 || error.status === 403) {
@@ -495,7 +494,7 @@ function DonorRequestDetails({ id }) {
                     </div>
                     {myAppointment.scheduled_at && (
                       <p style={{ margin: "4px 0", fontWeight: 600 }}>
-                        الموعد المقترح:{" "}
+                        {myAppointment.status === "change_requested" && !myAppointment.requested_at ? "الوقت الذي طلبته" : "الموعد"}:{" "}
                         <bdi>{formatAppointmentDate(myAppointment.scheduled_at)}</bdi>
                       </p>
                     )}
@@ -627,7 +626,7 @@ function DonorRequestDetails({ id }) {
             replyCampaignAppointment(id, {
               status: "change_requested",
               requested_at: requestedAt,
-              expected_version: myAppointment?.version ?? 0,
+              expected_version: myAppointment.appointment_version,
             })
           }
           onDone={() => {

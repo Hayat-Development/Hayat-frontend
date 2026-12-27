@@ -88,7 +88,7 @@ export default function DonorVoluntaryPage() {
   const waitingBlocked = profile?.waiting?.is_blocked === true;
   const unknownBloodType = !profile?.blood_type;
   const effectiveKind =
-    waitingBlocked && kind === "donation" ? "blood_type_check" : kind;
+    (waitingBlocked || unknownBloodType) && kind === "donation" ? "blood_type_check" : kind;
 
   const filteredBanks = banks.filter((bank) => {
     const q = bankQuery.trim().toLowerCase();
@@ -159,7 +159,7 @@ export default function DonorVoluntaryPage() {
     try {
       return await replyVoluntaryAppointment(activeVoluntary.id, {
         status: "accepted",
-        expected_version: activeVoluntary.version ?? activeVoluntary.appointment?.version,
+        expected_version: activeVoluntary.version,
       });
     } catch (error) {
       if (error?.status === 409) {
@@ -304,7 +304,7 @@ export default function DonorVoluntaryPage() {
             )}
 
             <div className="donor-form-actions" style={{ flexWrap: "wrap" }}>
-              {activeVoluntary.appointment?.status === "proposed" && (
+              {activeVoluntary.can_reply_appointment && (
                 <>
                   <button
                     type="button"
@@ -497,7 +497,7 @@ export default function DonorVoluntaryPage() {
                         setFieldErrors((prev) => ({ ...prev, kind: undefined }));
                       }}
                     >
-                      <option value="donation" disabled={waitingBlocked}>
+                      <option value="donation" disabled={waitingBlocked || unknownBloodType}>
                         تبرع طوعي{waitingBlocked ? " (غير متاح أثناء فترة الانتظار)" : ""}
                       </option>
                       <option value="blood_type_check">فحص فصيلة الدم</option>
@@ -644,7 +644,7 @@ export default function DonorVoluntaryPage() {
               status: "change_requested",
               requested_at: requestedAt,
               expected_version:
-                activeVoluntary.version ?? activeVoluntary.appointment?.version,
+                activeVoluntary.version,
             })
           }
           onDone={() => {
