@@ -18,6 +18,7 @@ function responseLabel(response) {
 
 export default function DonorMatchedRequests({
   preview = false,
+  emptyReasons = [],
   requests = [],
   loading = false,
   error = null,
@@ -137,9 +138,17 @@ export default function DonorMatchedRequests({
                 لا توجد طلبات مطابقة حاليًا
               </strong>
 
-              <p>
-                {query.trim() ? "جرّب البحث باسم آخر أو فصيلة مختلفة." : "يمكنك متابعة الطلبات الجديدة لاحقًا."}
-              </p>
+              {emptyReasons.length > 0 ? (
+                <ul className="mb-2">
+                  {emptyReasons.map((reason) => <li key={reason}>{reason}</li>)}
+                </ul>
+              ) : (
+                <p>
+                  {query.trim()
+                    ? "جرّب البحث باسم آخر أو فصيلة مختلفة."
+                    : "تظهر هنا الطلبات النشطة في مدينتك والمتوافقة مع فصيلتك."}
+                </p>
+              )}
             </div>
           </div>
         ) : (

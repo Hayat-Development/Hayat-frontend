@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 
 import {
   getDonorActiveCommitment,
+  getDonorProfile,
   listDonorRequests,
   getApiErrorMessages,
 } from "../../api";
@@ -17,6 +18,23 @@ import DonorMatchedRequests from "./DonorMatchedRequests";
 /* =========================================
    Sprint 5 - Donor Requests Section
 ========================================= */
+
+function getMatchingBlockers(profile) {
+  if (!profile) return [];
+
+  const reasons = [];
+  if (!profile.city) reasons.push("حدّد مدينتك في الملف الشخصي.");
+  if (profile.blood_type_source !== "institution") reasons.push("اعتماد فصيلة الدم من المؤسسة مطلوب.");
+  if (profile.donation_history_status === "unverified") {
+    reasons.push("سجل آخر تبرع بانتظار تأكيد المؤسسة، حتى لو فحصت فصيلتك. تواصل مع المؤسسة لتسجيل تاريخ آخر تبرع أو تأكيد أنك لم تتبرع سابقًا.");
+  }
+  if (profile.waiting?.is_blocked) {
+    reasons.push("أنت ضمن فترة الانتظار حتى " + profile.waiting.next_allowed_date + ".");
+  }
+  if (!profile.is_available) reasons.push("فعّل حالة التوفر من تفضيلات الملف الشخصي.");
+  if (!profile.visible_to_banks) reasons.push("فعّل ظهور حسابك لبنوك الدم من تفضيلات الملف الشخصي.");
+  return reasons;
+}
 
 function MatchedRequestsSection({ preview }) {
   const [query, setQuery] = useState("");
@@ -39,6 +57,11 @@ function MatchedRequestsSection({ preview }) {
   );
 
   const requests = useOrgRequest(loadRequests);
+  const needsProfile = !requests.loading && !requests.error && requests.data?.data?.length === 0;
+  const loadProfile = useCallback((signal) => needsProfile
+    ? getDonorProfile(signal)
+    : Promise.resolve(null), [needsProfile]);
+  const profile = useOrgRequest(loadProfile);
 
   function handleQueryChange(value) {
     setQuery(value);
@@ -53,6 +76,7 @@ function MatchedRequestsSection({ preview }) {
   return (
     <DonorMatchedRequests
       preview={preview}
+      emptyReasons={getMatchingBlockers(profile.data?.data)}
       requests={requests.data?.data ?? []}
       loading={
         requests.loading ||

@@ -3,11 +3,12 @@ import { getApiErrorMessages } from "../../api";
 import { BLOOD_TYPES } from "../../constants/org";
 import { showFlashMessage } from "../../flashMessage";
 import { validateBloodTypeResultForm } from "../../services/voluntaryApi";
-import { mapFieldErrors } from "../../utils/org";
+import { getTodayInGaza, mapFieldErrors } from "../../utils/org";
 
 export default function BloodTypeResultModal({
   donorName,
   currentBloodType,
+  canConfirmHistory = false,
   onSubmit,
   onDone,
   onCancel,
@@ -16,6 +17,9 @@ export default function BloodTypeResultModal({
   const submissionKey = useRef(null);
   const [reason, setReason] = useState("");
   const [examConfirmed, setExamConfirmed] = useState(false);
+  const [historyStatus, setHistoryStatus] = useState("");
+  const [lastDonationDate, setLastDonationDate] = useState("");
+  const today = getTodayInGaza();
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,7 +45,11 @@ export default function BloodTypeResultModal({
       { currentBloodType }
     );
 
-    if (!validation.valid) {
+    if (historyStatus === "recorded" && (!lastDonationDate || lastDonationDate > today)) {
+      validation.errors.last_donation_date = "اختر تاريخ آخر تبرع، على أن يكون اليوم أو قبله.";
+    }
+
+    if (Object.keys(validation.errors).length > 0) {
       setErrors(validation.errors);
       return;
     }
@@ -58,6 +66,8 @@ export default function BloodTypeResultModal({
         submission_key: submissionKey.current,
         exam_confirmed: true,
         reason: reason.trim() || null,
+        ...(canConfirmHistory && historyStatus && { history_status: historyStatus }),
+        ...(canConfirmHistory && historyStatus === "recorded" && { last_donation_date: lastDonationDate }),
       });
       const labReference = result?.data?.reference;
       showFlashMessage(labReference
@@ -170,6 +180,48 @@ export default function BloodTypeResultModal({
             <div className="invalid-feedback d-block" role="alert">{errors.reason}</div>
           )}
         </div>
+
+        {canConfirmHistory && (
+          <div className="mb-3">
+            <label htmlFor="bt-result-history" className="form-label">سجل آخر تبرع</label>
+            <select
+              id="bt-result-history"
+              className="form-select"
+              value={historyStatus}
+              disabled={busy}
+              onChange={(event) => {
+                setHistoryStatus(event.target.value);
+                setErrors((previous) => ({ ...previous, history_status: undefined, last_donation_date: undefined }));
+              }}
+            >
+              <option value="">اترك السجل كما هو</option>
+              <option value="recorded">تأكيد تاريخ آخر تبرع</option>
+              <option value="never_donated">لم يتبرع سابقًا</option>
+            </select>
+            {errors.history_status && <div className="invalid-feedback d-block" role="alert">{errors.history_status}</div>}
+          </div>
+        )}
+
+        {canConfirmHistory && historyStatus === "recorded" && (
+          <div className="mb-3">
+            <label htmlFor="bt-result-last-donation" className="form-label">تاريخ آخر تبرع</label>
+            <input
+              className={`form-control${errors.last_donation_date ? " is-invalid" : ""}`}
+              id="bt-result-last-donation"
+              type="date"
+              max={today}
+              required
+              value={lastDonationDate}
+              disabled={busy}
+              aria-invalid={Boolean(errors.last_donation_date)}
+              onChange={(event) => {
+                setLastDonationDate(event.target.value);
+                setErrors((previous) => ({ ...previous, last_donation_date: undefined }));
+              }}
+            />
+            {errors.last_donation_date && <div className="invalid-feedback d-block" role="alert">{errors.last_donation_date}</div>}
+          </div>
+        )}
 
         <div className="form-check mb-3">
           <input

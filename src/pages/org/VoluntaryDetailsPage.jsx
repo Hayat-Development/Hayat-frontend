@@ -400,6 +400,7 @@ function VoluntaryDetails({ id }) {
         <BloodTypeResultModal
           donorName={request.donor?.name}
           currentBloodType={request.donor?.blood_type}
+          canConfirmHistory={request.donor?.donation_history_locked === false}
           onSubmit={(payload) =>
             submitVoluntaryBloodTypeResult(request.id, {
               ...payload,

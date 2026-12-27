@@ -34,6 +34,7 @@ import BloodRequestCreatePage from "./pages/org/BloodRequestCreatePage";
 import BloodRequestDetailsPage from "./pages/org/BloodRequestDetailsPage";
 import BloodRequestCandidatesPage from "./pages/org/BloodRequestCandidatesPage";
 import DonorHistoryPage from "./pages/org/DonorHistoryPage";
+import DonorHistoryDetailsPage from "./pages/org/DonorHistoryDetailsPage";
 import SuspendedPage from "./pages/org/SuspendedPage";
 import DonorDashboardPage from "./pages/donor/DonorDashboardPage";
 import DonorRequestsPage from "./pages/donor/DonorRequestsPage";
@@ -158,6 +159,7 @@ function App() {
           <Route path="/org/voluntary-requests" element={<VoluntaryRequestsPage />} />
           <Route path="/org/voluntary-requests/:id" element={<VoluntaryDetailsPage />} />
           <Route path="/org/donor-history" element={<DonorHistoryPage />} />
+          <Route path="/org/donor-history/:id" element={<DonorHistoryDetailsPage />} />
           <Route path="/org/notifications" element={<NotificationsPage role="bank" />} />
           <Route path="/institution/dashboard" element={<Navigate to="/org" replace />} />
           <Route path="/institution/profile" element={<Navigate to="/org/profile" replace />} />
