@@ -36,6 +36,10 @@ const ALIASES = {
   NO_CHANGES: ["NO_CHANGES", "CHANGES_NO"],
   BANK_PROFILE_INCOMPLETE: ["BANK_PROFILE_INCOMPLETE"],
   STALE_REQUEST: ["STALE_REQUEST", "REQUEST_STALE"],
+  ACTIVE_COMMITMENT: ["ACTIVE_COMMITMENT", "COMMITMENT_ACTIVE"],
+  DONATION_WAITING_PERIOD: ["DONATION_WAITING_PERIOD", "WAITING_PERIOD"],
+  STALE_VOLUNTARY_REQUEST: ["STALE_VOLUNTARY_REQUEST", "VOLUNTARY_REQUEST_STALE"],
+  STALE_APPOINTMENT: ["STALE_APPOINTMENT", "APPOINTMENT_STALE"],
   INVALID_CREDENTIALS: ["CREDENTIALS_INVALID", "INVALID_CREDENTIALS"],
   SELF_SUSPEND: ["CANNOT_SUSPEND_SELF", "SELF_SUSPEND_CANNOT", "SUSPEND_SELF_CANNOT"],
   LAST_REP: ["LAST_REP_PROTECTED", "PROTECTED_LAST_REP"],
@@ -64,6 +68,32 @@ export const MESSAGES = {
   NO_CHANGES: "لا توجد تغييرات لحفظها. عدّل حقلًا واحدًا على الأقل.",
   BANK_PROFILE_INCOMPLETE: "بيانات المؤسسة ناقصة: يحتاج مدير النظام إلى تحديد المدينة والمنطقة قبل نشر الطلب.",
   STALE_REQUEST: "عدّل شخص آخر هذا الطلب بعد فتحه. تم تحديث البيانات لعرض أحدث حالة.",
+  ACTIVE_COMMITMENT: "لديك تنسيق قائم حاليًا. أكمله أو تراجع عنه أولًا.",
+  DONATION_WAITING_PERIOD: "لا يمكنك طلب تبرع طوعي خلال فترة الانتظار. يمكنك طلب فحص فصيلة الدم.",
+  STALE_VOLUNTARY_REQUEST: "تم تحديث حالة الطلب الطوعي من طرف آخر. تم تحديث البيانات لعرض أحدث حالة.",
+  STALE_APPOINTMENT: "تم تحديث حالة الموعد من طرف آخر. تم تحديث البيانات لعرض أحدث حالة.",
+};
+
+export const VOLUNTARY_KINDS = {
+  donation: "تبرع طوعي",
+  blood_type_check: "فحص فصيلة الدم",
+};
+
+export const VOLUNTARY_STATUSES = {
+  pending: "بانتظار الرد",
+  accepted: "مقبول",
+  declined: "معتذر عنه",
+  cancelled: "ملغى",
+  completed: "مكتمل",
+};
+
+export const APPOINTMENT_STATUSES = {
+  none: "لم يحدد بعد",
+  proposed: "بانتظار موافقة المتبرع",
+  change_requested: "طلب تغيير الموعد",
+  accepted: "موعد مؤكد",
+  completed: "مكتمل",
+  cancelled: "ملغى",
 };
 
 export const BLOOD_TYPES = ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"];
