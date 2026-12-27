@@ -56,8 +56,7 @@ export default function DonorVoluntaryPage() {
       : "donation";
 
   const [historyPage, setHistoryPage] = useState(1);
-  const [bankQuery, setBankQuery] = useState("");
-  const [selectedBank, setSelectedBank] = useState(null);
+  const [selectedBankId, setSelectedBankId] = useState("");
   const [kind, setKind] = useState(initialKind);
   const [notes, setNotes] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -82,6 +81,8 @@ export default function DonorVoluntaryPage() {
   const activeVoluntary = activeVolReq.data?.data;
   const activeCommitment = activeCampReq.data?.data;
   const banks = banksReq.data?.data ?? [];
+  const selectedBank = banks.find((bank) => String(bank.id) === selectedBankId);
+  const canChooseBank = !banksReq.loading && !banksReq.error && banks.length > 0;
   const historyList = historyReq.data?.data ?? [];
   const historyMeta = historyReq.data?.meta ?? {};
 
@@ -89,14 +90,6 @@ export default function DonorVoluntaryPage() {
   const unknownBloodType = !profile?.blood_type;
   const effectiveKind =
     (waitingBlocked || unknownBloodType) && kind === "donation" ? "blood_type_check" : kind;
-
-  const filteredBanks = banks.filter((bank) => {
-    const q = bankQuery.trim().toLowerCase();
-    if (!q) return true;
-    return [bank.name, bank.city, bank.area]
-      .filter(Boolean)
-      .some((part) => String(part).toLowerCase().includes(q));
-  });
 
   function reloadAll() {
     activeVolReq.reload();
@@ -106,7 +99,7 @@ export default function DonorVoluntaryPage() {
 
   async function handleCreate(event) {
     event.preventDefault();
-    if (submitting.current) return;
+    if (submitting.current || !canChooseBank) return;
 
     const nextErrors = {};
     if (!selectedBank?.id) {
@@ -137,7 +130,7 @@ export default function DonorVoluntaryPage() {
         result?.message || "تم إرسال الطلب للمؤسسة بنجاح."
       );
       setNotes("");
-      setSelectedBank(null);
+      setSelectedBankId("");
       reloadAll();
     } catch (error) {
       const mapped = mapFieldErrors(error);
@@ -376,90 +369,6 @@ export default function DonorVoluntaryPage() {
 
           <section className="donor-panel">
             <div className="donor-panel-header">
-              <h2>اختيار المؤسسة في مدينتك</h2>
-            </div>
-            <div className="donor-panel-body">
-              <div className="donor-field" style={{ marginBottom: 16 }}>
-                <label htmlFor="voluntary-bank-search">البحث عن مؤسسة</label>
-                <input
-                  id="voluntary-bank-search"
-                  type="search"
-                  className="form-control"
-                  placeholder="اسم المؤسسة أو المنطقة"
-                  value={bankQuery}
-                  onChange={(event) => setBankQuery(event.target.value)}
-                />
-              </div>
-
-              {banksReq.loading ? (
-                <div className="donor-skeleton" style={{ height: 120 }} />
-              ) : banksReq.error ? (
-                <div className="donor-alert donor-alert-error" role="alert">
-                  <span>{getApiErrorMessages(banksReq.error).join(" ")}</span>
-                  <button
-                    type="button"
-                    className="donor-btn donor-btn-secondary"
-                    onClick={banksReq.reload}
-                  >
-                    إعادة المحاولة
-                  </button>
-                </div>
-              ) : filteredBanks.length === 0 ? (
-                <p className="donor-field-hint">
-                  لا توجد مؤسسات نشطة مطابقة في مدينتك حاليًا.
-                </p>
-              ) : (
-                <div className="donor-grid">
-                  {filteredBanks.map((bank) => {
-                    const isSelected = selectedBank?.id === bank.id;
-                    return (
-                      <article
-                        key={bank.id}
-                        className="donor-stat"
-                        style={{
-                          border: isSelected
-                            ? "2px solid var(--hayat-red, #b91c1c)"
-                            : undefined,
-                        }}
-                      >
-                        <div className="donor-stat-label">
-                          {bank.city}
-                          {bank.area ? ` — ${bank.area}` : ""}
-                        </div>
-                        <div className="donor-stat-value" style={{ fontSize: "1.05rem" }}>
-                          {bank.name}
-                        </div>
-                        <div style={{ marginTop: 12 }}>
-                          <button
-                            type="button"
-                            className={`donor-btn ${
-                              isSelected ? "donor-btn-primary" : "donor-btn-secondary"
-                            }`}
-                            onClick={() => {
-                              setSelectedBank(bank);
-                              setFieldErrors((prev) => ({ ...prev, bank_id: undefined }));
-                            }}
-                          >
-                            <i className="ti ti-building-hospital" aria-hidden="true" />
-                            {isSelected ? "تم اختيار المؤسسة" : "اختيار المؤسسة"}
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-
-              {fieldErrors.bank_id && (
-                <span className="donor-field-error d-block mt-2" role="alert">
-                  {fieldErrors.bank_id}
-                </span>
-              )}
-            </div>
-          </section>
-
-          <section className="donor-panel">
-            <div className="donor-panel-header">
               <h2>إرسال طلب للمؤسسة</h2>
             </div>
             <div className="donor-panel-body">
@@ -473,17 +382,47 @@ export default function DonorVoluntaryPage() {
               <form onSubmit={handleCreate} noValidate>
                 <div className="donor-form-grid">
                   <div className="donor-field">
-                    <label htmlFor="voluntary-selected-bank">المؤسسة</label>
-                    <input
+                    <label htmlFor="voluntary-selected-bank">المؤسسة في مدينتك</label>
+                    <select
                       id="voluntary-selected-bank"
-                      type="text"
-                      readOnly
-                      value={
-                        selectedBank
-                          ? `${selectedBank.name}${selectedBank.city ? ` - ${selectedBank.city}` : ""}`
-                          : "اختر مؤسسة من القائمة أعلاه"
-                      }
-                    />
+                      className="form-select"
+                      required
+                      value={selectedBank ? selectedBankId : ""}
+                      disabled={busy || !canChooseBank}
+                      aria-invalid={Boolean(fieldErrors.bank_id)}
+                      aria-describedby={fieldErrors.bank_id ? "voluntary-bank-error" : undefined}
+                      onChange={(event) => {
+                        setSelectedBankId(event.target.value);
+                        setFieldErrors((prev) => ({ ...prev, bank_id: undefined }));
+                        setSubmitError("");
+                      }}
+                    >
+                      <option value="" disabled>
+                        {banksReq.loading ? "جاري تحميل المؤسسات…" : "اختر مؤسسة"}
+                      </option>
+                      {banks.map((bank) => (
+                        <option key={bank.id} value={bank.id}>
+                          {bank.name}{bank.area ? ` — ${bank.area}` : ""}
+                        </option>
+                      ))}
+                    </select>
+                    {banksReq.error ? (
+                      <div className="mt-2">
+                        <p className="donor-field-error mb-2" role="alert">
+                          {getApiErrorMessages(banksReq.error).join(" ")}
+                        </p>
+                        <button type="button" className="donor-btn donor-btn-secondary" onClick={banksReq.reload}>
+                          إعادة المحاولة
+                        </button>
+                      </div>
+                    ) : !banksReq.loading && banks.length === 0 && (
+                      <p className="donor-field-hint" role="status">لا توجد مؤسسات نشطة في مدينتك حاليًا.</p>
+                    )}
+                    {fieldErrors.bank_id && (
+                      <span className="donor-field-error" id="voluntary-bank-error" role="alert">
+                        {fieldErrors.bank_id}
+                      </span>
+                    )}
                   </div>
 
                   <div className="donor-field">
@@ -514,6 +453,7 @@ export default function DonorVoluntaryPage() {
                   <label htmlFor="voluntary-notes">ملاحظة للمؤسسة (اختياري)</label>
                   <textarea
                     id="voluntary-notes"
+                    className="form-control"
                     rows={3}
                     maxLength={400}
                     disabled={busy}
@@ -538,7 +478,7 @@ export default function DonorVoluntaryPage() {
                   <button
                     type="submit"
                     className="donor-btn donor-btn-primary"
-                    disabled={busy}
+                    disabled={busy || !canChooseBank}
                   >
                     <i className="ti ti-check" aria-hidden="true" />
                     {busy ? "جاري الإرسال…" : "إرسال الطلب للمؤسسة"}
