@@ -38,8 +38,12 @@ import SuspendedPage from "./pages/org/SuspendedPage";
 import DonorDashboardPage from "./pages/donor/DonorDashboardPage";
 import DonorRequestsPage from "./pages/donor/DonorRequestsPage";
 import DonorRequestDetailsPage from "./pages/donor/DonorRequestDetailsPage";
+import DonorVoluntaryPage from "./pages/donor/DonorVoluntaryPage";
+import DonorVoluntaryDetailsPage from "./pages/donor/DonorVoluntaryDetailsPage";
 import NotificationsPage from "./pages/shared/NotificationsPage";
 import DonorProfilePage from "./pages/donor/DonorProfilePage";
+import VoluntaryRequestsPage from "./pages/org/VoluntaryRequestsPage";
+import VoluntaryDetailsPage from "./pages/org/VoluntaryDetailsPage";
 
 
 function PageTitle() {
@@ -69,11 +73,13 @@ function PageTitle() {
       "/org/staff": "إدارة الموظفين",
       "/org/requests": "إدارة الطلبات",
       "/org/requests/new": "إنشاء طلب دم",
+      "/org/voluntary-requests": "الطلبات الطوعية والفحوص",
       "/org/donor-history": new URLSearchParams(search).get("tab") === "search" ? "البحث عن متبرع" : "سجل آخر تبرع",
       "/org/notifications": "الإشعارات",
       "/settings": "الإعدادات",
       "/donor/profile": "الملف الشخصي",
       "/donor/requests": "طلبات الدم",
+      "/donor/voluntary-requests": "تبرع طوعي / فحص الفصيلة",
       "/donor/notifications": "الإشعارات",
     };
 
@@ -81,9 +87,11 @@ function PageTitle() {
       ? "تفاصيل المؤسسة"
       : /^\/org\/requests\/[^/]+\/candidates$/.test(pathname)
         ? "المتبرعون المرشحون"
-        : /^\/(org|donor)\/requests\/[^/]+$/.test(pathname)
-          ? "تفاصيل طلب الدم"
-          : "الصفحة غير موجودة";
+        : /^\/(org|donor)\/voluntary-requests\/[^/]+$/.test(pathname)
+          ? "تفاصيل الطلب الطوعي"
+          : /^\/(org|donor)\/requests\/[^/]+$/.test(pathname)
+            ? "تفاصيل طلب الدم"
+            : "الصفحة غير موجودة";
 
     document.title = `حياة | ${titles[pathname] || dynamicTitle}`;
   }, [pathname, search]);
@@ -124,6 +132,8 @@ function App() {
           <Route path="/donor/profile" element={<DonorProfilePage />} />
           <Route path="/donor/requests" element={<DonorRequestsPage />} />
           <Route path="/donor/requests/:id" element={<DonorRequestDetailsPage />} />
+          <Route path="/donor/voluntary-requests" element={<DonorVoluntaryPage />} />
+          <Route path="/donor/voluntary-requests/:id" element={<DonorVoluntaryDetailsPage />} />
           <Route path="/donor/notifications" element={<NotificationsPage role="donor" />} />
           <Route path="/donor/eligibility" element={<Navigate to="/donor/profile" replace />} />
         </Route>
@@ -145,6 +155,8 @@ function App() {
           <Route path="/org/requests/new" element={<BloodRequestCreatePage />} />
           <Route path="/org/requests/:id" element={<BloodRequestDetailsPage />} />
           <Route path="/org/requests/:id/candidates" element={<BloodRequestCandidatesPage />} />
+          <Route path="/org/voluntary-requests" element={<VoluntaryRequestsPage />} />
+          <Route path="/org/voluntary-requests/:id" element={<VoluntaryDetailsPage />} />
           <Route path="/org/donor-history" element={<DonorHistoryPage />} />
           <Route path="/org/notifications" element={<NotificationsPage role="bank" />} />
           <Route path="/institution/dashboard" element={<Navigate to="/org" replace />} />
