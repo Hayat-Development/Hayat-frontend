@@ -17,6 +17,14 @@ import useOrgRequest from "../../hooks/useOrgRequest";
 import {
     listRequestResponses,
 } from "../../services/requestsApi";
+import {
+    formatAppointmentDate,
+    proposeCampaignAppointment,
+} from "../../services/appointmentApi";
+import {
+    AppointmentProposeModal,
+    AppointmentStatusChip,
+} from "../shared/AppointmentModals";
 
 function getResponseStatus(response) {
     switch (response.status) {
@@ -69,6 +77,8 @@ export default function RequestResponsesSection({
     const [status, setStatus] = useState("");
     const [sort, setSort] = useState("latest");
     const [page, setPage] = useState(1);
+    const [selectedResponse, setSelectedResponse] = useState(null);
+    const [actionError, setActionError] = useState("");
 
     const debouncedQuery = useDebounce(
         searchInput.trim(),
@@ -142,6 +152,8 @@ export default function RequestResponsesSection({
                 تابع استجابات المتبرعين وحالة التنسيق
                 المرتبطة بطلب الدم الحالي.
             </p>
+
+            <Notice type="error">{actionError}</Notice>
 
             <div className="org-form-two org-response-fields">
                 <Field
@@ -249,8 +261,10 @@ export default function RequestResponsesSection({
                                     <tr>
                                         <th>اسم المتبرع</th>
                                         <th>حالة الاستجابة</th>
+                                        <th>الموعد</th>
                                         <th>تاريخ الاستجابة</th>
                                         <th>تاريخ انتهاء التنسيق</th>
+                                        <th>الإجراء</th>
                                     </tr>
                                 </thead>
 
@@ -258,6 +272,14 @@ export default function RequestResponsesSection({
                                     {list.data.map((response) => {
                                         const state =
                                             getResponseStatus(response);
+                                        const appt = response.appointment;
+                                        const canSchedule =
+                                            response.status === "accepted" &&
+                                            response.is_active &&
+                                            (response.can_schedule !== false) &&
+                                            appt?.status !== "accepted" &&
+                                            appt?.status !== "completed" &&
+                                            appt?.status !== "cancelled";
 
                                         return (
                                             <tr key={response.id}>
@@ -275,6 +297,26 @@ export default function RequestResponsesSection({
                                                     </span>
                                                 </td>
 
+                                                <td data-label="الموعد">
+                                                    {appt && appt.status !== "none" ? (
+                                                        <div>
+                                                            <AppointmentStatusChip status={appt.status} />
+                                                            {appt.scheduled_at && (
+                                                                <small className="d-block mt-1">
+                                                                    <bdi>{formatAppointmentDate(appt.scheduled_at)}</bdi>
+                                                                </small>
+                                                            )}
+                                                            {appt.requested_at && appt.status === "change_requested" && (
+                                                                <small className="d-block text-danger">
+                                                                    طلب بديل: <bdi>{formatAppointmentDate(appt.requested_at)}</bdi>
+                                                                </small>
+                                                            )}
+                                                        </div>
+                                                    ) : (
+                                                        <span>—</span>
+                                                    )}
+                                                </td>
+
                                                 <td data-label="تاريخ الاستجابة">
                                                     <bdi>
                                                         {formatDate(
@@ -290,6 +332,27 @@ export default function RequestResponsesSection({
                                                         )}
                                                     </bdi>
                                                 </td>
+
+                                                <td data-label="الإجراء">
+                                                    {canSchedule ? (
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-outline-primary btn-sm"
+                                                            onClick={() => {
+                                                                setActionError("");
+                                                                setSelectedResponse(response);
+                                                            }}
+                                                        >
+                                                            {appt?.status === "change_requested"
+                                                                ? "مراجعة الوقت"
+                                                                : appt?.status === "proposed"
+                                                                    ? "تعديل الموعد"
+                                                                    : "تحديد موعد"}
+                                                        </button>
+                                                    ) : (
+                                                        <span>—</span>
+                                                    )}
+                                                </td>
                                             </tr>
                                         );
                                     })}
@@ -303,6 +366,31 @@ export default function RequestResponsesSection({
                         </>
                     )}
                 </>
+            )}
+
+            {selectedResponse && (
+                <AppointmentProposeModal
+                    title="تحديد موعد حضور المتبرع"
+                    donorName={selectedResponse.donor?.name}
+                    appointment={selectedResponse.appointment}
+                    onSubmit={(scheduledAt) =>
+                        proposeCampaignAppointment(requestId, selectedResponse.id, {
+                            scheduled_at: scheduledAt,
+                            expected_version: selectedResponse.appointment?.appointment_version ?? 0,
+                        })
+                    }
+                    onDone={(updated, conflictErr) => {
+                        setSelectedResponse(null);
+                        if (conflictErr) {
+                            setActionError(getApiErrorMessages(conflictErr).join(" "));
+                        }
+                        if (updated || conflictErr) {
+                            reload();
+                            onRefresh?.();
+                        }
+                    }}
+                    onCancel={() => setSelectedResponse(null)}
+                />
             )}
         </section>
     );

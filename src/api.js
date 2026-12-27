@@ -279,8 +279,8 @@ export async function updateVerificationEmail(email) {
 ========================================= */
 
 // Get donor profile
-export const getDonorProfile = () =>
-    apiRequest("/donor/profile");
+export const getDonorProfile = (signal) =>
+    apiRequest("/donor/profile", signal ? { signal } : undefined);
 
 // Get locations
 export const getDonorLocations = (options) =>

@@ -15,14 +15,25 @@ function getNotificationIcon(type) {
     switch (type) {
         case "matching_request":
         case "donation_invitation":
+        case "voluntary_request_created":
             return "ti-droplet";
 
         case "response_accepted":
+        case "voluntary_request_accepted":
+        case "voluntary_request_completed":
+        case "appointment_accepted":
             return "ti-circle-check";
+
+        case "appointment_proposed":
+        case "appointment_change_requested":
+            return "ti-calendar-event";
 
         case "response_declined":
         case "response_withdrawn":
         case "request_cancelled":
+        case "voluntary_request_declined":
+        case "voluntary_request_cancelled":
+        case "appointment_cancelled":
             return "ti-circle-x";
 
         case "blood_type_verified":

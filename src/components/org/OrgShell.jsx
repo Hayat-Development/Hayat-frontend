@@ -34,6 +34,7 @@ export default function OrgShell({ title, heading, description, status, actions,
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const inRequests = pathname === "/org/requests" || pathname.startsWith("/org/requests/");
+  const inVoluntary = pathname === "/org/voluntary-requests" || pathname.startsWith("/org/voluntary-requests/");
   const inDonorHistory = pathname === "/org/donor-history";
   const inDonorSearch = inDonorHistory && new URLSearchParams(search).get("tab") === "search";
   const [open, setOpen] = useState(false);
@@ -65,6 +66,7 @@ export default function OrgShell({ title, heading, description, status, actions,
   }));
 
   const requestLinks = [
+    { to: "/org/voluntary-requests", text: "الطلبات الطوعية والفحوص", icon: "ti-heart-handshake", active: inVoluntary },
     { to: "/org/requests", text: "الطلبات", icon: "ti-list", active: inRequests && pathname !== "/org/requests/new" },
     { to: "/org/requests/new", text: "إنشاء طلب دم", icon: "ti-circle-plus", active: pathname === "/org/requests/new" },
     { to: "/org/donor-history?tab=search", text: "البحث عن متبرع", icon: "ti-search", active: inDonorSearch },

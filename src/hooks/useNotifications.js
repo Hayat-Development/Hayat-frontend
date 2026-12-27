@@ -42,9 +42,17 @@ export default function useNotifications(role, page = 1, onOpen) {
       }
       if (notification) {
         const prefix = role === "donor" ? "/donor" : "/org";
-        const target = notification.request_id == null
-          ? prefix + "/profile"
-          : prefix + "/requests/" + encodeURIComponent(notification.request_id);
+        const voluntaryId =
+          notification.voluntary_request_id ??
+          notification.data?.voluntary_request_id;
+        const requestId =
+          notification.request_id ??
+          notification.data?.request_id;
+        const target = voluntaryId != null
+          ? prefix + "/voluntary-requests/" + encodeURIComponent(voluntaryId)
+          : requestId != null
+            ? prefix + "/requests/" + encodeURIComponent(requestId)
+            : prefix + "/profile";
         onOpen?.();
         navigate(target);
       }

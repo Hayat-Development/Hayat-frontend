@@ -13,6 +13,11 @@ const links = [
     text: "نظرة عامة",
   },
   {
+    to: "/donor/voluntary-requests",
+    icon: "ti-heart-plus",
+    text: "تبرع طوعي / فحص الفصيلة",
+  },
+  {
     to: "/donor/requests",
     icon: "ti-droplet",
     text: "طلبات الدم",
@@ -86,7 +91,7 @@ export default function DonorShell({
             <NavLink
               key={link.to}
               to={link.to}
-              end={link.to !== "/donor/requests"}
+              end={link.to !== "/donor/requests" && link.to !== "/donor/voluntary-requests"}
               className="org-nav-item"
               onClick={() => setOpen(false)}
             >
